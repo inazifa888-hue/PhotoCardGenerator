@@ -223,7 +223,7 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
 
 <div class="app">
   <aside class="side">
-    <div class="brand"><div class="logo" id="logo" aria-hidden="true">৳</div><div><b id="brandName">প্রতিষ্ঠানের নাম</b><small>আয়-ব্যয় হিসাব ব্যবস্থাপনা · সংস্করণ ২২</small></div></div>
+    <div class="brand"><div class="logo" id="logo" aria-hidden="true">৳</div><div><b id="brandName">প্রতিষ্ঠানের নাম</b><small>আয়-ব্যয় হিসাব ব্যবস্থাপনা · সংস্করণ ২৩</small></div></div>
     <nav aria-label="প্রধান মেনু">
       <a href="#dashboard" data-nav="dashboard"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>ড্যাশবোর্ড</a>
       <a href="#receipt" data-nav="receipt"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>আয়ের রশিদ</a>
@@ -386,6 +386,12 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
         <p class="note" style="margin:0 0 10px">সব রশিদ, ভাউচার, সদস্য ও সেটিংস একটি ফাইলে নামিয়ে রাখুন।</p>
         <div id="bkInfo" class="note" style="margin-bottom:10px"></div>
         <button class="btn" type="button" id="bkBtn">ব্যাকআপ ডাউনলোড (JSON)</button>
+        <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+          <p class="note" style="margin:0 0 8px"><b>ব্যাকআপ থেকে ফেরত আনুন।</b> আগে নামানো ব্যাকআপ ফাইল বেছে নিলে সব রশিদ, ভাউচার, সদস্য ও সেটিংস এখানে বসবে। এভাবে এক জায়গার হিসাব অন্য জায়গায় নেওয়া যায়।</p>
+          <input type="file" id="bkFile" accept=".json,application/json">
+          <div id="bkMsg" class="note" style="margin:8px 0"></div>
+          <button class="btn primary" type="button" id="bkGo" hidden>হ্যাঁ, বসান</button>
+        </div>
       </div>
       <div class="card" style="margin-top:16px">
         <div class="lock" id="setLock" hidden>শুধু প্রশাসক এই তথ্য বদলাতে পারেন।</div>
@@ -558,7 +564,13 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
       saveOrg:function(o){org=Object.assign({},org,o);try{localStorage.setItem(K2,JSON.stringify(org))}catch(e){}render();return Promise.resolve()},
       addParty:function(p){p.id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);parties.push(p);save();render();return Promise.resolve(p)},
       updateParty:function(p){parties=parties.map(function(x){return x.id===p.id?p:x});save();render();return Promise.resolve(p)},
-      removeParty:function(id){parties=parties.filter(function(p){return p.id!==id});save();render();return Promise.resolve()}
+      removeParty:function(id){parties=parties.filter(function(p){return p.id!==id});save();render();return Promise.resolve()},
+      importAll:function(d){
+        (d.entries||[]).forEach(function(e){if(!e||!e.id)return;entries=entries.filter(function(x){return x.id!==e.id});entries.push(e)});
+        (d.parties||[]).forEach(function(q){if(!q||!q.id)return;parties=parties.filter(function(x){return x.id!==q.id});parties.push(q)});
+        if(d.org&&typeof d.org==="object"){org=Object.assign({},org,d.org);try{localStorage.setItem(K2,JSON.stringify(org))}catch(e){}}
+        save();rebuild();render();return Promise.resolve()
+      }
     };
     st.loaded=true;rebuild();
     setStore(note||"এই ব্রাউজারে সংরক্ষিত। সাইন ইন করলে সবাই একই খাতা দেখতে পাবেন।",true);
@@ -600,6 +612,12 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
       saveOrg:function(o){return orgDoc.set(Object.assign({},org,o))},
       addParty:function(p){return pcol.add(p)},
       updateParty:function(p){return pcol.doc(p.id).set(strip(p))},
+      importAll:async function(d){
+        var n=(d.entries||[]).filter(function(e){return e&&e.id}),m=(d.parties||[]).filter(function(q){return q&&q.id});
+        for(var i=0;i<n.length;i++)await col.doc(n[i].id).set(strip(n[i]));
+        for(var j=0;j<m.length;j++)await pcol.doc(m[j].id).set(strip(m[j]));
+        if(d.org&&typeof d.org==="object")await orgDoc.set(Object.assign({},org,d.org));
+      },
       removeParty:function(id){return pcol.doc(id).delete().catch(function(){var o=parties.filter(function(e){return e.id===id})[0];if(!o)throw {code:"not_found"};return pcol.doc(id).set(Object.assign(strip(o),{deleted:true}))})}
     };
     col.onSnapshot(function(snap){
@@ -1102,6 +1120,26 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
   }
   function closeLm(){$("#lm").hidden=true}
   document.querySelectorAll("[data-admin]").forEach(function(b){b.addEventListener("click",function(){if(!perms.admin){toast("শুধু প্রশাসক এটা করতে পারেন");return}openLm(b.dataset.admin)})});
+  var bkData=null;
+  $("#bkFile").addEventListener("change",function(){
+    var f=this.files&&this.files[0];bkData=null;$("#bkGo").hidden=true;
+    if(!f){$("#bkMsg").textContent="";return}
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var d=JSON.parse(r.result);if(!d||typeof d!=="object"||(!Array.isArray(d.entries)&&!Array.isArray(d.parties)&&!d.org))throw 0;
+        bkData=d;$("#bkMsg").textContent="ফাইলে আছে: এন্ট্রি "+nf.format((d.entries||[]).length)+" টি, সদস্য "+nf.format((d.parties||[]).length)+" জন"+(d.org?", সেটিংস":"")+"। একই নম্বরের তথ্য বদলে যাবে। বসাবেন?";$("#bkGo").hidden=!perms.admin;
+        if(!perms.admin)$("#bkMsg").textContent+=" (শুধু প্রশাসক বসাতে পারেন)";
+      }catch(e){$("#bkMsg").textContent="এটা সঠিক ব্যাকআপ ফাইল নয়।"}
+    };
+    r.onerror=function(){$("#bkMsg").textContent="ফাইল পড়া যায়নি।"};
+    r.readAsText(f);
+  });
+  $("#bkGo").addEventListener("click",function(){
+    if(!bkData||!store||!store.importAll||!perms.admin)return;
+    var b=this;b.disabled=true;
+    Promise.resolve(store.importAll(bkData)).then(function(){$("#bkMsg").textContent="বসানো হয়েছে।";$("#bkGo").hidden=true;bkData=null;$("#bkFile").value="";toast("ব্যাকআপ থেকে ফেরত আনা হয়েছে")}).catch(fail).then(function(){b.disabled=false});
+  });
   $("#bkBtn").addEventListener("click",async function(){
     var data={exportedAt:new Date().toISOString(),org:org,parties:parties,entries:entries};
     try{
