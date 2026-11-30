@@ -75,6 +75,11 @@ main{min-width:0;display:flex;flex-direction:column;gap:16px}
 .grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .mini{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.sigrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sigbox{border:1px dashed var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.sigbox img{max-height:48px;max-width:100%;background:#fff;border-radius:4px}.sgb{display:flex;gap:6px;flex-wrap:wrap}.btn.sm{padding:4px 10px;font-size:12.5px;cursor:pointer}
+.mcount{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.mcount a{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:inherit;text-decoration:none;background:var(--card,transparent)}
+.mcount small{display:block;color:var(--muted,#667);font-size:12.5px}
+.mcount b{font-size:22px}
 .mini small{display:block;color:var(--muted);font-size:13px}
 .mini b{font-family:var(--f-head);font-size:19px;font-variant-numeric:tabular-nums}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--muted);margin:-4px 0 6px}
@@ -223,7 +228,7 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
 
 <div class="app">
   <aside class="side">
-    <div class="brand"><div class="logo" id="logo" aria-hidden="true">৳</div><div><b id="brandName">প্রতিষ্ঠানের নাম</b><small>আয়-ব্যয় হিসাব ব্যবস্থাপনা · সংস্করণ ২৩</small></div></div>
+    <div class="brand"><div class="logo" id="logo" aria-hidden="true">৳</div><div><b id="brandName">প্রতিষ্ঠানের নাম</b><small>আয়-ব্যয় হিসাব ব্যবস্থাপনা · সংস্করণ ২৪</small></div></div>
     <nav aria-label="প্রধান মেনু">
       <a href="#dashboard" data-nav="dashboard"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>ড্যাশবোর্ড</a>
       <a href="#receipt" data-nav="receipt"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>আয়ের রশিদ</a>
@@ -253,6 +258,7 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
         <div class="stat b"><small>মাসের উদ্বৃত্ত</small><span class="v" id="sB">৳ ০</span><em>আয় − ব্যয়</em></div>
         <div class="stat t"><small>তহবিলের মোট জমা</small><span class="v" id="sT">৳ ০</span><em id="sTc"></em></div>
       </div>
+      <div class="mcount" id="mCount"></div>
       <div class="grid2" style="margin-top:16px">
         <div class="card"><h2>মাসভিত্তিক আয় ও ব্যয়</h2>
           <div class="legend"><span style="--c:var(--inc)">আয়</span><span style="--c:var(--exp)">ব্যয়</span></div>
@@ -413,6 +419,13 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
             <div class="field"><label for="sTRole">কোষাধ্যক্ষের পদবী (বার্তার নিচে ছাপা হবে)</label><input id="sTRole" type="text" maxlength="40" placeholder="যেমন: অর্থ সম্পাদক"></div>
             <div class="field"><label for="sPay">পেমেন্টের তথ্য (বকেয়ার বার্তায় ছাপা হবে)</label><input id="sPay" type="text" maxlength="80" placeholder="যেমন: নম্বর (মাধ্যম)"></div>
           </div>
+          <div class="field"><label>স্বাক্ষরের ছবি (রশিদ/ভাউচারে বসবে, ঐচ্ছিক)</label>
+            <div class="sigrow">
+              <div class="sigbox"><small id="sgTreL">কোষাধ্যক্ষ</small><img id="sgTreP" alt="" hidden><div class="sgb"><label class="btn sm" for="sgTreF">ছবি বাছুন</label><input id="sgTreF" type="file" accept="image/*" hidden><button class="btn sm" type="button" id="sgTreX" hidden>মুছুন</button></div></div>
+              <div class="sigbox"><small id="sgAppL">অনুমোদনকারী</small><img id="sgAppP" alt="" hidden><div class="sgb"><label class="btn sm" for="sgAppF">ছবি বাছুন</label><input id="sgAppF" type="file" accept="image/*" hidden><button class="btn sm" type="button" id="sgAppX" hidden>মুছুন</button></div></div>
+            </div>
+            <small style="color:var(--muted,#667)">সাদা কাগজে সই করে ছবি তুলে দিন; স্বয়ংক্রিয়ভাবে ছোট করে সংরক্ষিত হবে।</small>
+          </div>
           <div class="field"><label for="sFoot">রশিদের নিচের লাইন (ঐচ্ছিক)</label><input id="sFoot" type="text" maxlength="120" placeholder="যেমন: আপনার অনুদানের জন্য ধন্যবাদ"></div>
           <div class="err" id="setErr" role="alert"></div>
           <div><button class="btn primary" type="submit" id="setSave">সংরক্ষণ করুন</button></div>
@@ -436,6 +449,7 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
     <div class="acts2" id="rcActs">
       <a class="btn wa" id="rcWa" target="_blank" rel="noopener noreferrer" href="#" hidden>WhatsApp</a>
       <button class="btn" type="button" id="rcCopy">বার্তা কপি</button>
+      <button class="btn primary" type="button" id="rcPng">ছবি (PNG)</button>
       <button class="btn" type="button" id="rcDl">ডাউনলোড (HTML)</button>
       <button class="btn" type="button" id="rcEdit" hidden>সম্পাদনা</button>
       <button class="btn danger" type="button" id="rcVoid" hidden>বাতিল করুন</button>
@@ -726,6 +740,8 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
     $("#sIc").textContent=nf.format(m.filter(function(e){return e.type==="income"}).length)+"টি রশিদ";
     $("#sEc").textContent=nf.format(m.filter(function(e){return e.type==="expense"}).length)+"টি ভাউচার";
     $("#sT").textContent=money(sum(act,"income")-sum(act,"expense"));
+    (function(){var c1=0,c2=0;parties.forEach(function(p){if(p.deleted)return;if(pgroup(p)===G2)c2++;else c1++});
+      $("#mCount").innerHTML='<a href="#officers"><small>'+esc(G1)+'</small><b>'+esc(nf.format(c1))+' জন</b></a><a href="#sudhi"><small>'+esc(G2)+'</small><b>'+esc(nf.format(c2))+' জন</b></a>'})();
     var voids=entries.length-act.length;
     $("#sTc").textContent="মোট "+nf.format(act.length)+"টি লেনদেন"+(voids?" · বাতিল "+nf.format(voids)+"টি":"");
     var six=[];for(var i=5;i>=0;i--)six.push(shiftMonth(st.month,-i));
@@ -945,10 +961,38 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
     $("#setForm").querySelectorAll("input").forEach(function(i){i.disabled=!perms.admin});
     $("#setSave").hidden=!perms.admin;$("#setLock").hidden=perms.admin;
   }
+  var sigDraft={sigTre:null,sigApp:null};
+  function sigShow(){
+    [["sigTre","Tre"],["sigApp","App"]].forEach(function(k){
+      var v=sigDraft[k[0]];var im=$("#sg"+k[1]+"P");
+      if(v){im.src=v;im.hidden=false}else{im.removeAttribute("src");im.hidden=true}
+      $("#sg"+k[1]+"X").hidden=!v;
+    });
+    $("#sgTreL").textContent=($("#sTre").value.trim()||"কোষাধ্যক্ষ")+" (কোষাধ্যক্ষ/হিসাবরক্ষক)";
+    $("#sgAppL").textContent=($("#sApp").value.trim()||"অনুমোদনকারী")+" (অনুমোদনকারী)";
+  }
+  function shrinkImg(file,cb){
+    var fr=new FileReader();
+    fr.onload=function(){var im=new Image();im.onload=function(){
+      var mw=360,sc=Math.min(1,mw/im.width),w=Math.round(im.width*sc),h=Math.round(im.height*sc);
+      var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");
+      x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+      /* সাদা ব্যাকগ্রাউন্ড স্বচ্ছ করা */
+      try{var d=x.getImageData(0,0,w,h),a=d.data;for(var i=0;i<a.length;i+=4){var m=(a[i]+a[i+1]+a[i+2])/3;if(m>200){a[i+3]=0}else if(m>140){a[i+3]=Math.round((200-m)/60*255)}}
+        x.clearRect(0,0,w,h);x.putImageData(d,0,0)}catch(e){}
+      cb(c.toDataURL("image/png"));
+    };im.onerror=function(){toast("ছবি পড়া যায়নি")};im.src=fr.result};
+    fr.readAsDataURL(file);
+  }
+  [["sigTre","Tre"],["sigApp","App"]].forEach(function(k){
+    $("#sg"+k[1]+"F").addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";if(!f)return;shrinkImg(f,function(u){sigDraft[k[0]]=u;sigShow()})});
+    $("#sg"+k[1]+"X").addEventListener("click",function(){sigDraft[k[0]]="";sigShow()});
+  });
   function fillSettings(){
     $("#bkInfo").textContent="এন্ট্রি "+nf.format(entries.length)+" টি · সদস্য "+nf.format(parties.length)+" জন";
     var a=document.activeElement;if(a&&a.closest&&a.closest("#setForm"))return;
     $("#sName").value=org.name||"";$("#sTag").value=org.tagline||"";$("#sPhone").value=org.phone||"";
+    sigDraft.sigTre=org.sigTre||"";sigDraft.sigApp=org.sigApp||"";sigShow();
     $("#sRP").value=org.rPrefix||"";$("#sVP").value=org.vPrefix||"";$("#sTre").value=org.treasurer||"";$("#sApp").value=org.approver||"";$("#sFoot").value=org.footer||"";$("#sTRole").value=org.treasurerRole||"";$("#sPay").value=org.payInfo||"";
   }
   function render(){
@@ -1075,7 +1119,7 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
     ev.preventDefault();
     if(!perms.admin||!store)return;
     var cl=function(s){return s.trim().toUpperCase().replace(/[^A-Z0-9]/g,"")};
-    var o={name:$("#sName").value.trim(),tagline:$("#sTag").value.trim(),phone:$("#sPhone").value.trim(),rPrefix:cl($("#sRP").value),vPrefix:cl($("#sVP").value),treasurer:$("#sTre").value.trim(),approver:$("#sApp").value.trim(),footer:$("#sFoot").value.trim(),treasurerRole:$("#sTRole").value.trim(),payInfo:$("#sPay").value.trim()};
+    var o={name:$("#sName").value.trim(),tagline:$("#sTag").value.trim(),phone:$("#sPhone").value.trim(),rPrefix:cl($("#sRP").value),vPrefix:cl($("#sVP").value),treasurer:$("#sTre").value.trim(),approver:$("#sApp").value.trim(),footer:$("#sFoot").value.trim(),treasurerRole:$("#sTRole").value.trim(),payInfo:$("#sPay").value.trim(),sigTre:sigDraft.sigTre||"",sigApp:sigDraft.sigApp||""};
     if(!o.name){$("#setErr").textContent="প্রতিষ্ঠানের নাম লিখুন।";return}
     $("#setErr").textContent="";$("#setSave").disabled=true;
     Promise.resolve(store.saveOrg(o)).then(function(){toast("সেটিংস সংরক্ষিত হয়েছে")}).catch(fail).then(function(){$("#setSave").disabled=false});
@@ -1178,7 +1222,8 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
     ".rc h3{margin:0;text-align:center;font-size:21px;color:#0f5b3a;font-family:'Bornomala','Noto Sans Bengali',sans-serif}"+
     ".rc .sub{text-align:center;font-size:12.5px;color:#444;margin:2px 0 10px}"+
     ".rc .ttl{text-align:center;font-weight:600;border-top:1px solid #999;border-bottom:1px solid #999;padding:4px 0;margin-bottom:10px;color:#111}"+
-    ".rc .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;color:#111}"+
+    ".rc .meta{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;color:#111}"+
+    ".rc .meta span{display:inline-flex;align-items:center;gap:6px;border:1px solid #0f5b3a;border-radius:6px;padding:2px 8px;font-size:12.5px;background:#f2f8f4;color:#444}.rc .meta b{color:#0f5b3a;font-size:13px}"+
     ".rc table{width:100%;border-collapse:collapse;margin:8px 0;min-width:0}"+
     ".rc th,.rc td{border:1px solid #bbb;padding:4px 8px;text-align:left;font-size:13.5px;color:#111;background:none;font-weight:400}"+
     ".rc th{background:#eef5f0;font-weight:600}"+
@@ -1186,8 +1231,9 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
     ".rc .total{display:flex;justify-content:space-between;font-weight:700;font-size:17px;padding:6px 8px;border:1px solid #111;margin-top:6px;color:#111}"+
     ".rc .words{font-size:13.5px;margin:8px 0;color:#111}"+
     ".rc .kv{font-size:13.5px;color:#333;margin:2px 0}"+
-    ".rc .sig{display:flex;justify-content:space-between;gap:14px;margin-top:38px;font-size:12.5px;color:#444}"+
-    ".rc .sig span{flex:1;border-top:1px solid #666;padding-top:3px;text-align:center}"+
+    ".rc .sig{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:11px;color:#444}"+
+    ".rc .sig span{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:30px;border-top:1px solid #666;padding-top:2px;text-align:center;line-height:1.25}"+
+    ".rc .sig i{display:block;height:34px;margin-bottom:-4px}.rc .sig i img{max-height:34px;max-width:100%}.rc .sig span.hs{border-top:none;padding-top:0}.rc .sig span.hs u{display:block;width:100%;border-top:1px solid #666;padding-top:2px;text-decoration:none}"+
     ".rc .foot{text-align:center;font-size:12px;color:#555;margin-top:10px}"+
     ".rc .stamp{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%) rotate(-18deg);font-size:54px;font-weight:700;color:rgba(191,67,43,.4);border:5px solid rgba(191,67,43,.4);padding:0 18px;border-radius:8px;pointer-events:none}";
   var rcStyle=document.createElement("style");rcStyle.textContent=RC_CSS;document.head.appendChild(rcStyle);
@@ -1195,11 +1241,11 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
   function receiptInner(e,adder){
     var r=e.kind==="receipt",void_=e.status==="cancelled";
     var rows=e.lines.map(function(l,i){return "<tr><td>"+esc(nf.format(i+1))+"</td><td>"+esc(l.cat)+(l.month?" ("+esc(monthLabel(l.month))+")":"")+(l.desc?" — "+esc(l.desc):"")+'</td><td class="r">'+esc(nf.format(l.amount))+"</td></tr>"}).join("");
-    var sigs=r?[ "প্রদানকারীর স্বাক্ষর", org.treasurer||"কোষাধ্যক্ষ" ]:[ "খরচকারীর স্বাক্ষর", org.treasurer||"হিসাবরক্ষক", org.approver||"অনুমোদনকারী" ];
+    var sigs=r?[["প্রদানকারীর স্বাক্ষর",""],[org.treasurer||"কোষাধ্যক্ষ",org.sigTre]]:[["খরচকারীর স্বাক্ষর",""],[org.treasurer||"হিসাবরক্ষক",org.sigTre],[org.approver||"অনুমোদনকারী",org.sigApp]];
     return '<div class="rc">'+(void_?'<div class="stamp">বাতিল</div>':"")+
       "<h3>"+esc(org.name||"প্রতিষ্ঠানের নাম")+"</h3>"+
       '<div class="sub">'+esc([org.tagline,org.phone].filter(Boolean).join(" · "))+"</div>"+
-      '<div class="ttl">'+(r?"টাকা প্রাপ্তির রশিদ":"ব্যয়ের ভাউচার")+"</div>"+
+      '<div class="ttl">'+(r?"টাকা প্রাপ্তির রশিদ":"খরচের ভাউচার")+"</div>"+
       '<div class="meta"><span>'+(r?"রশিদ নং: ":"ভাউচার নং: ")+"<b>"+esc(vNo(e))+"</b></span><span>তারিখ: <b>"+esc(fmtDate(e.date))+"</b></span></div>"+
       '<div class="kv">'+(r?"প্রদানকারী: ":"খরচকারী: ")+"<b>"+esc(e.party||"—")+"</b>"+(e.desig?", "+esc(e.desig):"")+(e.phone?" ("+esc(e.phone)+")":"")+"</div>"+
       '<table><thead><tr><th>ক্রম</th><th>খাত ও বিবরণ</th><th class="r">টাকা</th></tr></thead><tbody>'+rows+"</tbody></table>"+
@@ -1208,7 +1254,7 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
       '<div class="kv">মাধ্যম: '+esc(e.method||METHODS[0])+(e.ref?" · নং: "+esc(e.ref):"")+"</div>"+
       (e.note?'<div class="kv">মন্তব্য: '+esc(e.note)+"</div>":"")+
       (void_?'<div class="kv" style="color:#bf432b">বাতিলের কারণ: '+esc(e.cancelReason||"—")+"</div>":"")+
-      '<div class="sig">'+sigs.map(function(s){return "<span>"+esc(s)+"</span>"}).join("")+"</div>"+
+      '<div class="sig">'+sigs.map(function(s){return s[1]&&/^data:image\//.test(s[1])?'<span class="hs"><i><img alt="" src="'+s[1]+'"></i><u>'+esc(s[0])+"</u></span>":"<span>"+esc(s[0])+"</span>"}).join("")+"</div>"+
       (org.footer?'<div class="foot">'+esc(org.footer)+"</div>":"")+
       (adder?'<div class="foot">লিখেছেন: '+esc(adder)+"</div>":"")+"</div>";
   }
@@ -1221,7 +1267,7 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
   }
   function shareText(e){
     var r=e.kind==="receipt";
-    return [(r?"টাকা প্রাপ্তির রশিদ নং ":"ব্যয়ের ভাউচার নং ")+vNo(e),"তারিখ: "+fmtDate(e.date),(r?"প্রদানকারী: ":"খরচকারী: ")+(e.party||"—")+(e.desig?", "+e.desig:""),(r?"খাত: ":"খাত: ")+e.lines.map(function(l){return l.cat+(l.month?" ("+monthLabel(l.month)+")":"")}).join(", "),"টাকা: "+money(e.amount)+" ("+amountWords(e.amount)+")","মাধ্যম: "+(e.method||METHODS[0]),"","ধন্যবাদান্তে-",sig(false)].join("\n").replace(/\n+$/,"");
+    return [(r?"টাকা প্রাপ্তির রশিদ নং ":"খরচের ভাউচার নং ")+vNo(e),"তারিখ: "+fmtDate(e.date),(r?"প্রদানকারী: ":"খরচকারী: ")+(e.party||"—")+(e.desig?", "+e.desig:""),(r?"খাত: ":"খাত: ")+e.lines.map(function(l){return l.cat+(l.month?" ("+monthLabel(l.month)+")":"")}).join(", "),"টাকা: "+money(e.amount)+" ("+amountWords(e.amount)+")","মাধ্যম: "+(e.method||METHODS[0]),"","ধন্যবাদান্তে-",sig(false)].join("\n").replace(/\n+$/,"");
   }
   function waLink(e){
     var d=(e.phone||"").replace(/\D/g,"");
@@ -1262,6 +1308,79 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
       await dl.save({filename:vNo(rcEntry)+".html",data:html});
       toast("ফাইল সংরক্ষিত হয়েছে");
     }catch(e){if(!e||e.code!=="declined")toast("ফাইল সংরক্ষণ করা যায়নি")}
+  });
+  /* ---------- ছবি (PNG) ---------- */
+  function loadImg(u){return new Promise(function(res){if(!u||!/^data:image\//.test(u))return res(null);var i=new Image();i.onload=function(){res(i)};i.onerror=function(){res(null)};i.src=u})}
+  async function receiptPng(e){
+    try{await Promise.all([document.fonts.load("16px Bornomala"),document.fonts.load("700 16px Bornomala")])}catch(x){}
+    var F="Bornomala,'Noto Sans Bengali',sans-serif",r=e.kind==="receipt",void_=e.status==="cancelled";
+    var W=620,P=22,S=2,IW=W-2*P;
+    var imgs=await Promise.all([loadImg(org.sigTre),loadImg(org.sigApp)]);
+    var cv=document.createElement("canvas"),x=cv.getContext("2d");
+    function font(sz,b){x.font=(b?"700 ":"")+sz+"px "+F}
+    function wrap(t,mw){var out=[],line="";Array.from(String(t)).forEach(function(ch){if(x.measureText(line+ch).width>mw&&line){out.push(line);line=ch}else line+=ch});if(line)out.push(line);return out}
+    function pass(draw){
+      var y=P+4;
+      function T(t,xx,al,sz,b,col){font(sz,b);x.textAlign=al;x.fillStyle=col||"#111";if(draw)x.fillText(t,xx,y)}
+      function para(t,sz,b,col,al){font(sz,b);var ls=wrap(t,IW-8);ls.forEach(function(l){y+=sz*1.5;T(l,al==="center"?W/2:P+4,al||"left",sz,b,col)});}
+      x.textBaseline="alphabetic";
+      y+=24;T(org.name||"প্রতিষ্ঠানের নাম",W/2,"center",22,true,"#0f5b3a");
+      var sub=[org.tagline,org.phone].filter(Boolean).join(" · ");if(sub){y+=19;T(sub,W/2,"center",12.5,false,"#444")}
+      y+=12;if(draw){x.strokeStyle="#999";x.lineWidth=1;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke()}
+      y+=21;T(r?"টাকা প্রাপ্তির রশিদ":"খরচের ভাউচার",W/2,"center",16,true);
+      y+=9;if(draw){x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke()}
+      y+=12;
+      var m1=(r?"রশিদ নং: ":"ভাউচার নং: ")+vNo(e),m2="তারিখ: "+fmtDate(e.date);
+      font(12.5,false);var w1=x.measureText(m1).width+18,w2=x.measureText(m2).width+18;
+      if(draw){[[P,w1,m1],[W-P-w2,w2,m2]].forEach(function(b){x.fillStyle="#f2f8f4";x.strokeStyle="#0f5b3a";x.lineWidth=1;x.beginPath();x.roundRect(b[0],y,b[1],24,6);x.fill();x.stroke();x.fillStyle="#0f5b3a";font(12.5,true);x.textAlign="left";x.fillText(b[2],b[0]+9,y+16)})}
+      y+=24;y+=4;
+      para((r?"প্রদানকারী: ":"খরচকারী: ")+(e.party||"—")+(e.desig?", "+e.desig:"")+(e.phone?" ("+e.phone+")":""),13.5,false,"#222");
+      y+=8;
+      var cx=[P,P+36,W-P-90];
+      function row(a,b,c,hd){
+        font(13,hd);var ls=wrap(b,cx[2]-cx[1]-14);var h=Math.max(ls.length,1)*19+8;
+        if(draw){if(hd){x.fillStyle="#eef5f0";x.fillRect(P,y,IW,h)}x.strokeStyle="#bbb";x.lineWidth=1;x.strokeRect(P,y,IW,h);x.beginPath();x.moveTo(cx[1],y);x.lineTo(cx[1],y+h);x.moveTo(cx[2],y);x.lineTo(cx[2],y+h);x.stroke();
+          x.fillStyle="#111";font(13,hd);x.textAlign="left";x.fillText(a,cx[0]+7,y+19);ls.forEach(function(l,i){x.fillText(l,cx[1]+7,y+19+i*19)});x.textAlign="right";x.fillText(c,W-P-7,y+19)}
+        y+=h}
+      row("ক্রম","খাত ও বিবরণ","টাকা",true);
+      e.lines.forEach(function(l,i){row(nf.format(i+1),l.cat+(l.month?" ("+monthLabel(l.month)+")":"")+(l.desc?" — "+l.desc:""),nf.format(l.amount),false)});
+      y+=8;if(draw){x.strokeStyle="#111";x.strokeRect(P,y,IW,32);x.fillStyle="#111";font(17,true);x.textAlign="left";x.fillText("মোট",P+8,y+22);x.textAlign="right";x.fillText(money(e.amount),W-P-8,y+22)}
+      y+=32;y+=4;
+      para("কথায়: "+amountWords(e.amount),13.5,false,"#111");
+      para("মাধ্যম: "+(e.method||METHODS[0])+(e.ref?" · নং: "+e.ref:""),13,false,"#333");
+      if(e.note)para("মন্তব্য: "+e.note,13,false,"#333");
+      if(void_)para("বাতিলের কারণ: "+(e.cancelReason||"—"),13,false,"#bf432b");
+      y+=44;
+      var sg=r?[["প্রদানকারীর স্বাক্ষর",null],[org.treasurer||"কোষাধ্যক্ষ",imgs[0]]]:[["খরচকারীর স্বাক্ষর",null],[org.treasurer||"হিসাবরক্ষক",imgs[0]],[org.approver||"অনুমোদনকারী",imgs[1]]];
+      var gw=(IW-12*(sg.length-1))/sg.length;
+      sg.forEach(function(g,i){var gx=P+i*(gw+12);
+        if(draw){if(g[1]){var hh=34,ww=Math.min(gw,g[1].width*hh/g[1].height);x.drawImage(g[1],gx+(gw-ww)/2,y-hh-2,ww,hh)}
+          x.strokeStyle="#666";x.beginPath();x.moveTo(gx,y);x.lineTo(gx+gw,y);x.stroke();x.fillStyle="#444";font(11,false);x.textAlign="center";x.fillText(g[0],gx+gw/2,y+14,gw)}});
+      y+=20;
+      if(org.footer){y+=6;font(12,false);wrap(org.footer,IW).forEach(function(l){y+=17;T(l,W/2,"center",12,false,"#555")})}
+      y+=P-6;
+      return y;
+    }
+    cv.width=W*S;cv.height=10;x.scale(S,S);var H=Math.ceil(pass(false));
+    cv.width=W*S;cv.height=H*S;x=cv.getContext("2d");x.scale(S,S);
+    x.fillStyle="#fff";x.fillRect(0,0,W,H);
+    x.strokeStyle="#17231d";x.lineWidth=2;x.beginPath();x.roundRect(3,3,W-6,H-6,6);x.stroke();
+    pass(true);
+    if(void_){x.save();x.translate(W/2,H*.42);x.rotate(-.31);x.font="700 54px "+F;x.textAlign="center";x.fillStyle="rgba(191,67,43,.4)";x.strokeStyle="rgba(191,67,43,.4)";x.lineWidth=5;var tw=x.measureText("বাতিল").width;x.strokeRect(-tw/2-18,-48,tw+36,70);x.fillText("বাতিল",0,0);x.restore()}
+    return await new Promise(function(res){cv.toBlob(res,"image/png")});
+  }
+  $("#rcPng").addEventListener("click",async function(){
+    if(!rcEntry)return;var b=this;b.disabled=true;
+    try{
+      var blob=await receiptPng(rcEntry);if(!blob){toast("ছবি তৈরি করা যায়নি");return}
+      var fn=vNo(rcEntry)+".png";
+      try{var f=new File([blob],fn,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:shareText(rcEntry)});return}}catch(er){if(er&&er.name==="AbortError")return}
+      var dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
+      if(!dl){toast("এখানে ছবি সংরক্ষণ করা যাচ্ছে না");return}
+      await dl.save({filename:fn,data:blob});
+      toast("ছবি সংরক্ষিত হয়েছে — এবার WhatsApp-এ ছবি হিসেবে পাঠান");
+    }catch(er){if(!er||er.code!=="declined")toast("ছবি সংরক্ষণ করা যায়নি")}
+    finally{b.disabled=false}
   });
   $("#rcVoid").addEventListener("click",function(){$("#cancelBox").hidden=false;$("#rcActs").hidden=true;$("#cReason").focus()});
   $("#rcDel").addEventListener("click",function(){
@@ -1419,4 +1538,5 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
   initStore();
 })();
 </script>
+
 </body></html>
