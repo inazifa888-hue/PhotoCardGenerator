@@ -1454,26 +1454,46 @@ body.nfs-on .wrap{display:none}
       hijri: gmBn(hp.day) + " " + GM_H[(+hp.month) - 1] + " " + gmBn(parseInt(hp.year, 10))
     });
   }
+  var GM_DUA = "আসসালামু আলাইকুম !\nআল্লাহ তাআলা আপনার\nআজকের দিনটিকে কল্যাণময়,\nবরকতময় ও শান্তিময় করুন। আমিন।";
   function drawMorning() {
     var inf = gmInfo($("gmDate").value, +$("gmAdj").value);
-    var greet = plain($("headline").value.trim().split("\n")[0] || "") || "শুভ সকাল";
-    var wish = plain($("sub").value.trim().split("\n")[0] || "") || "আপনার দিনটি শুভ হোক";
+    var capL = ($("gmCap").value || GM_DUA).split("\n"), wl = [];
+    for (var ci = 0; ci < capL.length; ci++) { if (/^আজ /.test(capL[ci].trim())) break; if (capL[ci].trim()) wl.push(capL[ci].trim()); }
+    var wish = wl.join(" ").trim() || "আপনার দিনটি শুভ হোক";
     var brand = $("brand").value.trim(), credit = $("credit").value.trim(), R = 1045, F = "'BornomalaEmbed','Hind Siliguri',sans-serif";
     ctx.clearRect(0, 0, S, S);
     if (imgs.length) { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, S, S); photoLayout(imgs.length, S, S).forEach(function (r, i) { cover(imgs[i], r[0], r[1], r[2], r[3]); }); }
     else placeholder(0, 0, S, S, "এখানে আপনার ছবি বসবে");
-    var gr = ctx.createLinearGradient(0, 620, 0, S); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.6)");
-    ctx.fillStyle = gr; ctx.fillRect(0, 620, S, S - 620);
-    var tg = ctx.createLinearGradient(0, 0, 0, 190); tg.addColorStop(0, "rgba(0,0,0,.38)"); tg.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = tg; ctx.fillRect(0, 0, S, 190);
+        var tg = ctx.createLinearGradient(0, 0, 0, 190); tg.addColorStop(0, "rgba(0,0,0,.38)"); tg.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = tg; ctx.fillRect(0, 0, S, 190);
     ctx.fillStyle = "#d97706"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(46, 0); ctx.lineTo(0, 46); ctx.closePath(); ctx.fill();
     ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.font = "700 50px " + F;
-    var gw = ctx.measureText(greet).width + 36;
-    ctx.fillStyle = "#d97706"; ctx.fillRect(R - gw, 662, gw, 58); ctx.fillStyle = "#fff"; ctx.fillText(greet, R - gw + 18, 693);
-    var ww = ctx.measureText(wish).width + 36;
-    ctx.fillStyle = "rgba(92,92,98,.82)"; ctx.fillRect(R - ww, 735, ww, 60); ctx.fillStyle = "#fff"; ctx.fillText(wish, R - ww + 18, 767);
+    function wrapRows(txt, maxW, maxN) {
+      var ws = txt.split(/\s+/).filter(Boolean), rows = [], cur = "";
+      ws.forEach(function (w) { var t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > maxW && cur) { rows.push(cur); cur = w; } else cur = t; });
+      if (cur) rows.push(cur); return rows.slice(0, maxN);
+    }
+    var sm = wish.match(/^(.+?[!！।?؟])\s*(.*)$/), headT = sm && sm[2] ? sm[1] : "", restT = sm && sm[2] ? sm[2] : wish, userLines = wl.length >= 2;
+    if (userLines) { headT = wl[0]; restT = ""; }
+    ctx.font = "700 42px " + F; var hrows = headT ? wrapRows(headT, 640, 2) : [];
+    ctx.font = "700 42px " + F; var wrows = [];
+    if (userLines) { wl.slice(1).forEach(function (ln) { wrows = wrows.concat(wrapRows(ln, 840, 3)); }); wrows = wrows.slice(0, 8); } else wrows = wrapRows(restT, 640, 5);
+    var hlh = 58, wlh = 58, hbh = hrows.length ? hrows.length * hlh + 20 : 0, wbh = wrows.length * wlh + 28, ww = 0;
+    ctx.font = "700 42px " + F; hrows.forEach(function (r) { ww = Math.max(ww, ctx.measureText(r).width); });
+    ctx.font = "700 42px " + F; wrows.forEach(function (r) { ww = Math.max(ww, ctx.measureText(r).width); });
+    ww += 52; var wby = 812 - wbh, hby = wby - hbh, bx = R - ww;
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 16; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = "rgba(40,42,46,.80)"; rrect(bx, hrows.length ? hby : wby, ww, hbh + wbh, 16); ctx.fill(); ctx.restore();
+    if (hrows.length) {
+      ctx.save(); rrect(bx, hby, ww, hbh + wbh, 16); ctx.clip(); ctx.fillStyle = "#d97706"; ctx.fillRect(bx, hby, ww, hbh); ctx.restore();
+      ctx.font = "700 42px " + F; ctx.fillStyle = "#fff"; ctx.textAlign = "right";
+      hrows.forEach(function (r, ri) { ctx.fillText(r, R - 24, hby + 10 + hlh * ri + hlh / 2); });
+    }
+    ctx.font = "700 42px " + F; ctx.fillStyle = "#fff"; ctx.textAlign = "right";
+    wrows.forEach(function (r, ri) { ctx.fillText(r, R - 24, wby + 14 + wlh * ri + wlh / 2); });
+    ctx.textAlign = "left";
     ctx.save();
-    ctx.font = "700 40px " + F; ctx.textAlign = "right"; ctx.shadowColor = "rgba(0,0,0,.65)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2; ctx.fillStyle = "#fff";
-    [inf.wd, inf.bangla, inf.eng, inf.hijri].forEach(function (x, i) { ctx.fillText(x, R - 5, 862 + i * 58); });
+    ctx.font = "700 46px " + F; ctx.textAlign = "right"; ctx.shadowColor = "rgba(0,0,0,.8)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 2; ctx.fillStyle = "#fff";
+    [inf.wd, inf.bangla, inf.eng, inf.hijri].forEach(function (x, i) { ctx.fillText(x, R - 5, 866 + i * 62); });
     ctx.restore();
     ctx.save();
     var cy = 84, lr = 54, lx = S - 46 - lr;   // লোগো ওপরে ডান পাশে
@@ -1499,13 +1519,14 @@ body.nfs-on .wrap{display:none}
     ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowBlur = 8; ctx.fillStyle = "#fff"; ctx.textAlign = "left";
     if (credit) { ctx.font = "400 22px " + F; ctx.textBaseline = "alphabetic"; ctx.fillText(credit, 46, 1060); }
     ctx.restore(); ctx.textBaseline = "alphabetic";
-    if (!gmEdited) $("gmCap").value = greet + "! " + wish + "।\n" + inf.wd + ", " + inf.bangla + " বঙ্গাব্দ | " + inf.eng + " | " + inf.hijri + " হিজরি";
+    if (!gmEdited) $("gmCap").value = GM_DUA + "\n" + inf.wd + ", " + inf.bangla + " বঙ্গাব্দ | " + inf.eng + " | " + inf.hijri + " হিজরি";
     pushOut();
   }
   $("ovCol").addEventListener("input", function () { schedule(); });
   $("ovSw").addEventListener("click", function (e) { var b = e.target.closest(".ovs"); if (!b) return; $("ovCol").value = b.dataset.c; schedule(); });
   var gmEdited = false;
   $("gmCap").addEventListener("input", function () { gmEdited = true; });
+  $("gmCap").addEventListener("input", function () { schedule(); });
   $("gmRe").addEventListener("click", function () { gmEdited = false; schedule(); });
   function syncMorning() { $("ovBox").hidden = document.querySelector('input[name="tpl"]:checked').value !== "overlay"; var m = document.querySelector('input[name="tpl"]:checked').value === "morning"; $("gmBox").hidden = !m; }
   ["gmDate", "gmAdj"].forEach(function (id) { $(id).addEventListener("input", function () { schedule(); }); $(id).addEventListener("change", function () { schedule(); }); });
@@ -1596,7 +1617,7 @@ body.nfs-on .wrap{display:none}
     // top corners: name (left) and credit (right) on light translucent shapes
     ctx.textBaseline = "middle"; ctx.textAlign = "left";
     var wm = col("cFoot", footDef), CHIP = "rgba(0,0,0,.26)", o = isFrame ? 62 : 40;
-    if (tpl !== "gframe") drawLockup(o - 6, o - 6, 0.85);
+    drawLockup(o - 6, o - 6, 0.85);
     if (false) {
       ctx.font = "700 36px 'BornomalaEmbed', 'BornomalaEmbed', 'Hind Siliguri', sans-serif";
       var bw = ctx.measureText(brand).width + 40;
@@ -1633,7 +1654,7 @@ body.nfs-on .wrap{display:none}
     }
 
     // logo centred on the white line above the headline
-    if (tpl === "gframe" && LOGO.complete && LOGO.naturalWidth) {
+    if (false && tpl === "gframe" && LOGO.complete && LOGO.naturalWidth) {
       var ly = lineY + 3, lr2 = 60;
       ctx.save();
       ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4;
