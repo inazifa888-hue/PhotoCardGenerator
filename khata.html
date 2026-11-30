@@ -76,6 +76,26 @@ main{min-width:0;display:flex;flex-direction:column;gap:16px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .mini{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .sigrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sigbox{border:1px dashed var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.sigbox img{max-height:48px;max-width:100%;background:#fff;border-radius:4px}.sgb{display:flex;gap:6px;flex-wrap:wrap}.btn.sm{padding:4px 10px;font-size:12.5px;cursor:pointer}
+/* ড্যাশবোর্ড কমপ্যাক্ট */
+.stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.stat{padding:6px 9px;border-radius:10px;position:relative;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:currentColor;opacity:.55}
+.stat.i{color:var(--inc)}.stat.e{color:var(--exp)}.stat.b{color:var(--bal)}.stat.t{color:var(--muted)}
+.stat.d{background:var(--exp-bg);color:#b8621b}.stat.d .v{color:#b8621b}
+.stat small{font-size:11.5px;color:var(--muted)}
+.stat .v{font-size:15.5px;margin-top:0;line-height:1.25}
+.stat em{font-size:10.5px}
+#dashboard .card{padding:11px 13px;border-radius:12px}
+#dashboard .card h2{font-size:14px;margin-bottom:8px}
+#dashboard .grid2,#dashboard .card[style]{margin-top:10px!important}
+#dashboard .grid2{gap:10px}
+#dashboard .bars{gap:7px}#dashboard .bar .t{font-size:12.5px}#dashboard .bar .tr{height:6px;margin-top:3px}
+#dashboard .grid3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mini{padding:6px 10px;border-radius:10px;background:var(--bal-bg)}.mini small{font-size:11.5px;display:block;color:var(--muted)}.mini b{font-size:14.5px;font-family:var(--f-head)}
+#recent td{padding:5px 8px;font-size:12.5px}#recent .btn.sm{padding:2px 8px;font-size:11.5px}
+#dashboard .mcount{gap:8px;margin-top:8px}#dashboard .mcount a{padding:5px 11px;border-radius:10px;display:flex;justify-content:space-between;align-items:baseline}#dashboard .mcount b{font-size:15px}#dashboard .mcount small{font-size:12px}#dashboard #recent td{padding:4px 7px;font-size:12px}
+@media (max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat.t{grid-column:1/-1}}
+@media (max-width:420px){.stat .v{font-size:15px}.stat{padding:6px 9px}#dashboard .grid3{gap:6px}.mini{padding:5px 7px}.mini b{font-size:13px}}
 .mcount{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .mcount a{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:inherit;text-decoration:none;background:var(--card,transparent)}
 .mcount small{display:block;color:var(--muted,#667);font-size:12.5px}
@@ -228,7 +248,7 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
 
 <div class="app">
   <aside class="side">
-    <div class="brand"><div class="logo" id="logo" aria-hidden="true">৳</div><div><b id="brandName">প্রতিষ্ঠানের নাম</b><small>আয়-ব্যয় হিসাব ব্যবস্থাপনা · সংস্করণ ২৪</small></div></div>
+    <div class="brand"><div class="logo" id="logo" aria-hidden="true">৳</div><div><b id="brandName">প্রতিষ্ঠানের নাম</b><small id="brandSub" title="সংস্করণ ২৫">অর্থ বিভাগ</small></div></div>
     <nav aria-label="প্রধান মেনু">
       <a href="#dashboard" data-nav="dashboard"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>ড্যাশবোর্ড</a>
       <a href="#receipt" data-nav="receipt"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>আয়ের রশিদ</a>
@@ -256,6 +276,7 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
         <div class="stat i"><small>এই মাসের আয়</small><span class="v" id="sI">৳ ০</span><em id="sIc"></em></div>
         <div class="stat e"><small>এই মাসের ব্যয়</small><span class="v" id="sE">৳ ০</span><em id="sEc"></em></div>
         <div class="stat b"><small>মাসের উদ্বৃত্ত</small><span class="v" id="sB">৳ ০</span><em>আয় − ব্যয়</em></div>
+        <div class="stat d"><small>মাসের ঋণী</small><span class="v" id="sD">৳ ০</span><em id="sDc"></em></div>
         <div class="stat t"><small>তহবিলের মোট জমা</small><span class="v" id="sT">৳ ০</span><em id="sTc"></em></div>
       </div>
       <div class="mcount" id="mCount"></div>
@@ -726,7 +747,7 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
     return '<svg class="chart" viewBox="0 0 '+Wd+" "+H+'" role="img" aria-label="গত ছয় মাসের আয় ও ব্যয়ের চার্ট">'+g+bars+"</svg>";
   }
   function renderBrand(){
-    $("#brandName").textContent=org.name||"প্রতিষ্ঠানের নাম";
+    $("#brandName").textContent=org.name||"প্রতিষ্ঠানের নাম";$("#brandSub").textContent=org.tagline||"অর্থ বিভাগ";
     $("#logo").textContent=Array.from((org.name||"৳").trim())[0]||"৳";
     $("#dSub").textContent=(org.name?org.name+" · ":"")+"আয়, ব্যয় ও উদ্বৃত্তের সারসংক্ষেপ";
     $("#rSub").textContent=(org.name?org.name+" · ":"")+"বছরের মাসভিত্তিক হিসাব ও খাতওয়ারি সারসংক্ষেপ";
@@ -740,6 +761,9 @@ section[hidden],#rcp[hidden],[hidden].hid{display:none!important}
     $("#sIc").textContent=nf.format(m.filter(function(e){return e.type==="income"}).length)+"টি রশিদ";
     $("#sEc").textContent=nf.format(m.filter(function(e){return e.type==="expense"}).length)+"টি ভাউচার";
     $("#sT").textContent=money(sum(act,"income")-sum(act,"expense"));
+    (function(){var fund=sum(act,"income")-sum(act,"expense"),mb=inc-exp,debt=Math.max(0,-fund);
+      $("#sD").textContent=money(debt);
+      $("#sDc").textContent=debt>0?(mb<0?"এ মাসে ঘাটতি "+money(-mb):"তহবিলে ঘাটতি"):"কোনো ঋণ নেই"})();
     (function(){var c1=0,c2=0;parties.forEach(function(p){if(p.deleted)return;if(pgroup(p)===G2)c2++;else c1++});
       $("#mCount").innerHTML='<a href="#officers"><small>'+esc(G1)+'</small><b>'+esc(nf.format(c1))+' জন</b></a><a href="#sudhi"><small>'+esc(G2)+'</small><b>'+esc(nf.format(c2))+' জন</b></a>'})();
     var voids=entries.length-act.length;
