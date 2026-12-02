@@ -524,9 +524,34 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
 .logoprev img{max-width:100%;max-height:100%;object-fit:contain}
 .lgb{display:flex;flex-direction:column;gap:4px;min-width:0}.lgb small{font-size:11.5px;color:var(--muted)}.lgb b{font-size:13px}
 .logo.img,#home .hlogo.img{background:#fff;padding:3px}.logo img,#home .hlogo img{width:100%;height:100%;object-fit:contain;display:block}
+
+/* v44 */
+.vno{padding:2px 9px!important;font-size:11.5px!important;border-radius:8px!important}.vno b{font-size:12.5px!important}
+.atabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 -2px;scrollbar-width:none}.atabs::-webkit-scrollbar{display:none}
+.atab{--tc:#1f9d55;flex:none;display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:99px;border:1px solid transparent;background:color-mix(in srgb,var(--tc) 14%,var(--surface));color:var(--tc);font-weight:600;font-size:12.5px;cursor:pointer;min-height:32px}
+.atab[aria-pressed="true"]{background:var(--tc);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+#org h2.gt{display:none!important}
+#org .card h2.pt{display:flex;margin-bottom:4px}
+.pinchip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;margin-bottom:8px}.pinchip.on{background:var(--inc-bg);color:var(--inc)}.pinchip.off{background:var(--exp-bg);color:var(--exp)}
+.pinwarn{margin:8px 0 0;padding:7px 10px;border-radius:10px;background:#fdf3dc;color:#8a5a00;font-size:12px;line-height:1.5}
+#lock{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,var(--side),#1f9d55)}
+#lock[hidden]{display:none!important}
+.lbox{width:min(340px,100%);background:var(--surface);color:var(--fg,inherit);border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.lbox .hlogo{width:56px;height:56px;margin:0 auto 8px;border-radius:15px;background:var(--bal-bg);color:var(--bal);display:grid;place-items:center;font-family:var(--f-head);font-size:28px;font-weight:700;overflow:hidden}
+.lbox .hlogo img{width:100%;height:100%;object-fit:contain}
+.lbox h2{margin:0;font-family:var(--f-head);font-size:19px}.lbox p{margin:2px 0 12px;font-size:12.5px;color:var(--muted)}
+.lbox input{width:100%;text-align:center;letter-spacing:.4em;font-size:22px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:48px}
+.lbox .btn{width:100%;margin-top:10px;min-height:42px;font-weight:600}
+#lkMsg{min-height:18px;margin:8px 0 0!important;color:var(--exp)!important;font-size:12.5px}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 
+<div id="lock" hidden>
+  <div class="lbox"><div class="hlogo" id="lkLogo">৳</div><h2 id="lkName"></h2><p>প্রবেশের পিন লিখুন</p>
+    <input id="lkPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="পিন">
+    <div id="lkMsg" class="note"></div>
+    <button class="btn primary" type="button" id="lkGo">প্রবেশ করুন</button></div>
+</div>
 <div class="app">
   <aside class="side">
     <div class="brand"><div class="logo" id="logo" aria-hidden="true">৳</div><div><b id="brandName">প্রতিষ্ঠানের নাম</b><small id="brandSub" title="সংস্করণ ৩০">অর্থ বিভাগ</small></div></div>
@@ -746,6 +771,13 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
           <div><button class="btn primary" type="submit" id="setSave">সংরক্ষণ করুন</button></div>
         </form>
       </div>
+      <div class="card" id="pinCard" style="margin-top:10px" hidden>
+        <h2 class="pt">পিন লক (প্রবেশের পাসওয়ার্ড)</h2>
+        <div id="pinState"></div>
+        <div class="two"><div class="field"><label for="sPin1">নতুন পিন (৪–৮ সংখ্যা)</label><input id="sPin1" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></div><div class="field"><label for="sPin2">আবার লিখুন</label><input id="sPin2" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></div></div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="pinSet">পিন চালু / বদলান</button><button class="btn" type="button" id="pinOff" hidden>পিন বন্ধ করুন</button></div>
+        <div class="pinwarn">এটা সাধারণ পাহারা: সাইট খুললে প্রথমে পিন চাইবে। পিন (হ্যাশ করা অবস্থায়) সেটিংসের সঙ্গে সংরক্ষিত থাকে, তাই বড় সুরক্ষা নয়। আসল সুরক্ষা হলো Claude-এর Share মেনুতে কাকে অনুমতি দিয়েছেন। পিন ভুলে গেলে আমাকে বলুন, সরিয়ে দেব।</div>
+      </div>
       <details class="card who" style="margin-top:10px"><summary>কারা কী করতে পারেন</summary><p class="note" style="margin:0;font-size:14px">Share মেনু থেকে সদস্যদের যোগ করুন। <b>প্রশাসক (Editor)</b> সেটিংস বদলান ও রশিদ বা ভাউচার বাতিল বা মুছে ফেলেন। <b>কন্ট্রিবিউটর</b> রশিদ ও ভাউচার লেখেন ও সম্পাদনা করেন। <b>ভিউয়ার</b> শুধু দেখতে পারেন। মুছে ফেললে ওই নম্বরটি ফাঁকা থেকে যায়। তাই নম্বরের ধারা ঠিক রাখতে ভুল হলে কারণ লিখে বাতিল করাই ভালো।</p>
       </details>
     </section>
@@ -893,7 +925,7 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     try{entries=JSON.parse(localStorage.getItem(K1)||"[]")}catch(e){entries=[]}
     try{parties=JSON.parse(localStorage.getItem(K3)||"[]")}catch(e){parties=[]}
     try{var o=JSON.parse(localStorage.getItem(K2)||"null");if(o)org=Object.assign(org,o)}catch(e){}
-    perms={write:true,admin:true};
+    perms={write:true,admin:true};st.orgReady=true;
     function save(){try{localStorage.setItem(K1,JSON.stringify(entries));localStorage.setItem(K3,JSON.stringify(parties))}catch(e){}}
     store={
       add:function(o){o.seq=maxSeq(o.kind)+1;o.id=(o.kind==="receipt"?"rc":"vc")+String(o.seq).padStart(5,"0");entries.push(o);save();rebuild();render();return Promise.resolve(o)},
@@ -970,7 +1002,7 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     });
     orgDoc.onSnapshot(function(snap){
       org=Object.assign({name:"",tagline:"",phone:"",rPrefix:"",vPrefix:"",treasurer:"",approver:"",footer:"",pFields:[]},snap.exists?snap.data():{});if(org.duesCat===null)delete org.duesCat;
-      render();
+      st.orgReady=true;render();
     },function(){});
     pcol.onSnapshot(function(snap){
       parties=snap.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x}).filter(function(p){return p.name&&!p.deleted});
@@ -1049,7 +1081,87 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     });
     return '<svg class="chart" viewBox="0 0 '+Wd+" "+H+'" role="img" aria-label="গত ছয় মাসের আয় ও ব্যয়ের চার্ট">'+g+bars+"</svg>";
   }
+  /* ---------- পিন লক ---------- */
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}
+  async function hashPin(pin,salt){
+    var t=String(salt)+":"+pin;
+    try{var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+    catch(e){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return "f"+h.toString(16)}
+  }
+  function lockCheck(){
+    var lk=$("#lock");
+    if(!st.orgReady){if(lsGet("hisab-lock")==="1"&&lk.hidden){lk.hidden=false}return}
+    if(!org.pinHash){lsSet("hisab-lock","0");lk.hidden=true;return}
+    lsSet("hisab-lock","1");
+    var need=ssGet("hisab-unlocked")!==org.pinHash;
+    if(need&&lk.hidden){$("#lkPin").value="";$("#lkMsg").textContent=""}
+    lk.hidden=!need;
+    if(need){
+      $("#lkName").textContent=org.name||"আয়-ব্যয় হিসাব";
+      var l=$("#lkLogo");if(org.logo&&/^data:image\//.test(org.logo)){l.innerHTML="";var im=new Image();im.alt="";im.src=org.logo;l.appendChild(im)}else l.textContent=Array.from((org.name||"৳").trim())[0]||"৳";
+    }
+  }
+  var lkFail=0,lkWait=0;
+  async function lockTry(){
+    if(Date.now()<lkWait){$("#lkMsg").textContent="কিছুক্ষণ পরে আবার চেষ্টা করুন";return}
+    var pin=$("#lkPin").value.trim();if(!pin)return;
+    var h=await hashPin(pin,org.pinSalt||"");
+    if(h===org.pinHash){ssSet("hisab-unlocked",org.pinHash);lkFail=0;$("#lock").hidden=true;$("#lkPin").value=""}
+    else{lkFail++;$("#lkPin").value="";$("#lkMsg").textContent="পিন ঠিক নয়";if(lkFail>=5){lkWait=Date.now()+15000;lkFail=0;$("#lkMsg").textContent="অনেকবার ভুল। ১৫ সেকেন্ড পরে চেষ্টা করুন"}}
+  }
+  $("#lkGo").addEventListener("click",lockTry);
+  $("#lkPin").addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();lockTry()}});
+  if(lsGet("hisab-lock")==="1")$("#lock").hidden=false;
+  function pinDraw(){
+    $("#pinState").innerHTML=org.pinHash?'<span class="pinchip on">✓ পিন লক চালু আছে</span>':'<span class="pinchip off">পিন লক বন্ধ</span>';
+    $("#pinOff").hidden=!org.pinHash;
+  }
+  $("#pinSet").addEventListener("click",async function(){
+    var a=$("#sPin1").value.trim(),b=$("#sPin2").value.trim();
+    if(!/^\d{4,8}$/.test(a)){toast("পিন ৪ থেকে ৮টি সংখ্যার হতে হবে");return}
+    if(a!==b){toast("দুটি পিন মেলেনি");return}
+    var salt=Math.random().toString(36).slice(2,12),h=await hashPin(a,salt);
+    try{ssSet("hisab-unlocked",h);await store.saveOrg({pinHash:h,pinSalt:salt});$("#sPin1").value="";$("#sPin2").value="";toast("পিন লক চালু হয়েছে")}catch(e){fail(e)}
+  });
+  $("#pinOff").addEventListener("click",async function(){
+    try{await store.saveOrg({pinHash:"",pinSalt:""});toast("পিন লক বন্ধ করা হয়েছে")}catch(e){fail(e)}
+  });
+  /* ---------- অ্যাডমিন ট্যাব ---------- */
+  var aTabs=null;
+  function adminTabs(){
+    var cards=document.querySelectorAll("#org > .card, #org > details.card");
+    var listC=cards[0],bkC=cards[1],formC=document.querySelector("#setForm").closest(".card"),pinC=$("#pinCard"),whoC=document.querySelector("#org > details.who");
+    var form=$("#setForm"),groups=[],cur=null;
+    [].slice.call(form.children).forEach(function(ch){
+      if(ch.querySelector&&ch.querySelector("#setSave")||ch.id==="setSave"){cur=null;return}
+      if(ch.classList.contains("gt")){cur=document.createElement("div");cur.className="agrp";form.insertBefore(cur,ch);groups.push(cur)}
+      if(cur)cur.appendChild(ch);
+    });
+    aTabs={list:[
+      {k:"org",t:"সংগঠন",c:"#1f9d55",els:[formC,groups[0]]},
+      {k:"num",t:"নম্বর ও পদ",c:"#2f6fb3",els:[formC,groups[1]]},
+      {k:"sig",t:"স্বাক্ষর ও লেখা",c:"#c0392b",els:[formC,groups[2]]},
+      {k:"lst",t:"তালিকা",c:"#7a3fb0",els:[listC]},
+      {k:"bk",t:"ব্যাকআপ",c:"#0e8a8a",els:[bkC]},
+      {k:"pin",t:"পিন লক",c:"#b8621b",els:[pinC,whoC]}
+    ],all:[listC,bkC,formC,pinC,whoC].concat(groups)};
+    var bar=document.createElement("div");bar.className="atabs";bar.id="aTabs";
+    bar.innerHTML=aTabs.list.map(function(t){return '<button type="button" class="atab" style="--tc:'+t.c+'" data-tab="'+t.k+'">'+esc(t.t)+"</button>"}).join("");
+    $("#org").insertBefore(bar,listC);
+    bar.addEventListener("click",function(ev){var b=ev.target.closest(".atab");if(b)showTab(b.dataset.tab)});
+    showTab("org");
+  }
+  function showTab(k){
+    if(!aTabs)return;
+    var on=[];aTabs.list.forEach(function(t){if(t.k===k)on=t.els});
+    aTabs.all.forEach(function(e){if(e)e.hidden=on.indexOf(e)<0});
+    document.querySelectorAll("#aTabs .atab").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.tab===k?"true":"false")});
+  }
   function renderBrand(){
+    lockCheck();pinDraw();
     $("#brandName").textContent=org.name||"প্রতিষ্ঠানের নাম";$("#brandSub").textContent=org.tagline||"অর্থ বিভাগ";
     var lg=org.logo&&/^data:image\//.test(org.logo)?org.logo:"";
     var lo=$("#logo");lo.classList.toggle("img",!!lg);if(lg){lo.innerHTML="";var im=new Image();im.alt="";im.src=lg;lo.appendChild(im)}else lo.textContent=Array.from((org.name||"৳").trim())[0]||"৳";
@@ -1642,7 +1754,7 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     ".rc .sub{text-align:center;font-size:12.5px;color:#444;margin:2px 0 10px}"+
     ".rc .ttl{text-align:center;font-weight:600;border-top:1px solid #999;border-bottom:1px solid #999;padding:4px 0;margin-bottom:10px;color:#111}"+
     ".rc .meta{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;color:#111}"+
-    ".rc .meta span{display:inline-flex;align-items:center;gap:6px;border:1px solid #0f5b3a;border-radius:6px;padding:2px 8px;font-size:12.5px;background:#f2f8f4;color:#444}.rc .meta b{color:#0f5b3a;font-size:13px}"+
+    ".rc .meta span{display:inline-flex;align-items:center;gap:6px;border:1px solid #0f5b3a;border-radius:5px;padding:0 6px;font-size:11px;line-height:1.7;background:#f2f8f4;color:#444}.rc .meta b{color:#0f5b3a;font-size:11.5px}"+
     ".rc table{width:100%;border-collapse:collapse;margin:8px 0;min-width:0}"+
     ".rc th,.rc td{border:1px solid #bbb;padding:4px 8px;text-align:left;font-size:13.5px;color:#111;background:none;font-weight:400}"+
     ".rc th{background:#eef5f0;font-weight:600}"+
@@ -1752,9 +1864,9 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
       y+=9;if(draw){x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke()}
       y+=12;
       var m1=(r?"রশিদ নং: ":"ভাউচার নং: ")+vNo(e),m2="তারিখ: "+fmtDate(e.date);
-      font(12.5,false);var w1=x.measureText(m1).width+18,w2=x.measureText(m2).width+18;
-      if(draw){[[P,w1,m1],[W-P-w2,w2,m2]].forEach(function(b){x.fillStyle="#f2f8f4";x.strokeStyle="#0f5b3a";x.lineWidth=1;x.beginPath();x.roundRect(b[0],y,b[1],24,6);x.fill();x.stroke();x.fillStyle="#0f5b3a";font(12.5,true);x.textAlign="left";x.fillText(b[2],b[0]+9,y+16)})}
-      y+=24;y+=4;
+      font(11,false);var w1=x.measureText(m1).width+14,w2=x.measureText(m2).width+14;
+      if(draw){[[P,w1,m1],[W-P-w2,w2,m2]].forEach(function(b){x.fillStyle="#f2f8f4";x.strokeStyle="#0f5b3a";x.lineWidth=1;x.beginPath();x.roundRect(b[0],y,b[1],19,5);x.fill();x.stroke();x.fillStyle="#0f5b3a";font(11,true);x.textAlign="left";x.fillText(b[2],b[0]+7,y+13)})}
+      y+=19;y+=4;
       para((r?"প্রদানকারী: ":"খরচকারী: ")+(e.party||"—")+(e.desig?", "+e.desig:"")+(e.phone?" ("+e.phone+")":""),13.5,false,"#222");
       y+=8;
       var cx=[P,P+36,W-P-90];
@@ -1987,6 +2099,7 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
   $("#fMethod").innerHTML=METHODS.map(function(m){return "<option>"+esc(m)+"</option>"}).join("");
   $("#fDate").value=todayStr();
   addLine();
+  adminTabs();
   route();
   render();
   initStore();
