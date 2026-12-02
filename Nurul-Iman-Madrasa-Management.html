@@ -101,6 +101,7 @@ tfoot td{font-weight:700;background:var(--bg)}
 .slip .sum{display:grid;grid-template-columns:1fr auto;gap:2px 16px;max-width:260px;margin-left:auto}
 .slip .sum b{text-align:right}
 .slip .sg{display:flex;justify-content:space-between;margin-top:30px;font-size:13px}
+.slip .sg.one{justify-content:flex-end}
 .slip .sg span{border-top:1px solid #16231b;padding-top:2px;min-width:110px;text-align:center}
 .modal{position:fixed;inset:0;background:rgba(5,15,10,.55);z-index:50;display:grid;place-items:start center;overflow-y:auto;padding:max(20px,env(safe-area-inset-top,0px)) 14px 30px}
 .modal .box{background:var(--bg);border-radius:12px;padding:16px;width:min(560px,100%);margin-top:10px}
@@ -109,7 +110,13 @@ tfoot td{font-weight:700;background:var(--bg)}
 .photo.lg{width:110px;height:132px}
 .photo.ph{display:grid;place-items:center;color:#fff;font-size:11px;text-align:center;line-height:1.3}
 .note{font-size:13px;color:var(--muted)}
-.oth{grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line,#ccc)}.sugwrap{position:relative}.sug{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--surface,var(--bg));border:1px solid var(--line,#ccc);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:240px;overflow:auto;margin-top:2px}
+.oth{grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line,#ccc)}.mm{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.mm>summary{cursor:pointer;padding:9px 12px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:8px}
+.mm>summary::after{content:"▾";opacity:.6}.mm[open]>summary::after{content:"▴"}
+.mmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;padding:6px 10px 10px;border-top:1px solid var(--line);max-height:260px;overflow:auto}
+.mmi{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;margin:0;font-weight:500}
+.mmi:hover{background:var(--brand-soft)}.mmi input{width:auto;margin:0}
+.sugwrap{position:relative}.sug{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--surface,var(--bg));border:1px solid var(--line,#ccc);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:240px;overflow:auto;margin-top:2px}
 .sugi{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line,#ddd);padding:8px 12px;color:inherit;font:inherit;cursor:pointer}.sugi:hover{background:var(--soft,rgba(0,0,0,.06))}.sugi span{opacity:.7;font-size:12.5px}
 .warnbox{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:13.5px;margin-bottom:14px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
@@ -756,7 +763,7 @@ function monthIncome(k){return sum(receiptsIn(k),function(r){return r.paid})}
 function monthExpense(k){return sum(vouchersIn(k),function(v){return v.amount})}
 function fund(){return sum(S.receipts,function(r){return r.paid})-sum(S.vouchers,function(v){return v.amount})}
 function studentById(id){return S.students.find(function(s){return s.id===id})}
-function paidSalary(sid,k){return sum(S.receipts.filter(function(r){return r.studentId===sid&&r.month===k}),function(r){return (r.items&&r.items['বেতন'])?Math.min(r.items['বেতন'],r.items['বেতন']*(r.total?Math.min(1,r.paid/r.total):0)):0})}
+function paidSalary(sid,k){return sum(S.receipts.filter(function(r){return r.studentId===sid&&rShare(r,k)>0}),function(r){var v=(r.items&&r.items['বেতন'])||0;return v*(r.total?Math.min(1,r.paid/r.total):0)*rShare(r,k)})}
 function dueRows(k){
   var end=k+'-31';
   return S.students.filter(function(s){return !s.admDate||s.admDate<=end}).map(function(s){
@@ -780,8 +787,21 @@ function monthKeys(){
   var d=new Date();for(var i=0;i<12;i++){set[d.getFullYear()+'-'+pad(d.getMonth()+1)]=1;d.setMonth(d.getMonth()-1)}
   return Object.keys(set).sort().reverse();
 }
+function rcMonthKeys(sel){
+  var set={},d=new Date(),i;sel.forEach(function(k){set[k]=1});
+  for(i=-11;i<=6;i++){var x=new Date(d.getFullYear(),d.getMonth()+i,1);set[x.getFullYear()+'-'+pad(x.getMonth()+1)]=1}
+  return Object.keys(set).sort();
+}
+function monthSummary(ms){ms=(ms||[]).slice().sort();if(!ms.length)return 'মাস বেছে নিন';return ms.length<=2?ms.map(mLabel).join(', '):mLabel(ms[0])+' … '+mLabel(ms[ms.length-1])+' ('+bn(ms.length)+' মাস)'}
 function monthSelect(id,val){return '<select id="'+id+'">'+monthKeys().map(function(k){return '<option value="'+k+'"'+(k===val?' selected':'')+'>'+mLabel(k)+'</option>'}).join('')+'</select>'}
 function nextNo(list){return list.reduce(function(m,x){return Math.max(m,num(x.no))},0)+1}
+var nd=function(x){return String(x==null?'':x).replace(/[০-৯]/g,function(c){return '০১২৩৪৫৬৭৮৯'.indexOf(c)}).trim()};
+function idKey(s){var n=parseFloat(nd(s.idNo).replace(/[^\d.]/g,''));return isNaN(n)?1e12:n}
+function byId(a,b){return idKey(a)-idKey(b)||String(a.name||'').localeCompare(String(b.name||''))}
+function rMonths(r){return (r.months&&r.months.length)?r.months:(r.month?[r.month]:[])}
+function rShare(r,k){var m=rMonths(r);return m.indexOf(k)>-1?1/m.length:0}
+function sessPaid(sid,y){return sum(S.receipts.filter(function(r){return r.studentId===sid&&String(r.sessYear)===String(y)}),function(r){var v=(r.items&&r.items['সেশন ফি'])||0;return v*(r.total?Math.min(1,r.paid/r.total):0)})}
+function sessAmt(s){return num(s.sessFee)||num(S.settings.sessionFee)}
 function nextStudentId(){var m=S.students.reduce(function(a,s){return Math.max(a,num(s.idNo))},0);return String(m+1)}
 
 /* ---------- admin login ---------- */
@@ -830,14 +850,14 @@ function receiptSlip(r){
   return '<div class="slip rc"><div class="sh"><img class="sl" src="'+curLogo()+'" alt="লোগো"><div class="st"><h3>'+esc(st.org)+'</h3><div class="ad">'+esc(st.address)+(st.phone?' · '+esc(bn(st.phone)):'')+'</div></div></div>'+
   '<div class="rib"><span>আয়ের রশিদ</span></div>'+
   '<div class="meta"><div><i>বই নং</i><b>'+(r.bookNo?esc(bn(r.bookNo)):'—')+'</b></div><div><i>রশিদ নং</i><b>'+esc(bn(r.no))+'</b></div><div><i>তারিখ</i><b>'+fmtDate(r.date)+'</b></div></div>'+
-  '<div class="info"><div><i>শিক্ষার্থীর নাম</i><b>'+esc(r.name||'—')+'</b></div><div><i>আইডি নং</i><b>'+(r.idNo?esc(bn(r.idNo)):'—')+'</b></div><div><i>শ্রেণী</i><b>'+esc(r.cls||'—')+'</b></div><div><i>মাসের নাম</i><b>'+(r.month?mLabel(r.month):'—')+'</b></div></div>'+
+  '<div class="info"><div><i>শিক্ষার্থীর নাম</i><b>'+esc(r.name||'—')+'</b></div><div><i>আইডি নং</i><b>'+(r.idNo?esc(bn(r.idNo)):'—')+'</b></div><div><i>শ্রেণী</i><b>'+esc(r.cls||'—')+'</b></div><div class="w2"><i>মাসের নাম</i><b>'+(rMonths(r).length?rMonths(r).map(mLabel).join(', '):'—')+'</b></div>'+(r.sessYear?'<div><i>সেশন সাল</i><b>'+esc(bn(r.sessYear))+'</b></div>':'')+'</div>'+
   '<table class="it"><thead><tr><th class="sn">ক্র.</th><th>বাবত</th><th class="n">টাকা</th></tr></thead><tbody>'+(rows||'<tr><td colspan="3" class="em">কোনো খাত নির্বাচিত হয়নি</td></tr>')+'</tbody></table>'+
   '<div class="tt2"><div><i>মোট টাকা</i><b>'+money(r.total)+'</b></div><div><i>পরিশোধ</i><b>'+money(r.paid)+'</b></div>'+(r.surplus>0?'<div><i>উদ্বৃত্ত</i><b>'+money(r.surplus)+'</b></div>':'')+'<div class="'+(r.due>0?'dn':'')+'"><i>বাকী</i><b>'+money(r.due)+'</b></div></div>'+
   (r.note?'<div class="nt">মন্তব্য: '+esc(r.note)+'</div>':'')+
-  '<div class="sg"><span>গ্রহীতার স্বাক্ষর</span><span>'+sigImg(r.collector)+'আদায়কারী</span></div></div>';
+  '<div class="sg one"><span>'+sigImg(r.collector)+'আদায়কারী</span></div></div>';
 }
 function receiptText(r){
-  var lines=[S.settings.org,'আয়ের রশিদ','বই নং: '+bn(r.bookNo||'-')+' | রশিদ নং: '+bn(r.no),'তারিখ: '+fmtDate(r.date),'শিক্ষার্থী: '+(r.name||'-')+' (আইডি '+bn(r.idNo||'-')+')','শ্রেণী: '+(r.cls||'-'),'মাস: '+(r.month?mLabel(r.month):'-')];
+  var lines=[S.settings.org,'আয়ের রশিদ','বই নং: '+bn(r.bookNo||'-')+' | রশিদ নং: '+bn(r.no),'তারিখ: '+fmtDate(r.date),'শিক্ষার্থী: '+(r.name||'-')+' (আইডি '+bn(r.idNo||'-')+')','শ্রেণী: '+(r.cls||'-'),'মাস: '+(rMonths(r).length?rMonths(r).map(mLabel).join(', '):'-')+(r.sessYear?' | সেশন: '+bn(r.sessYear):'')];
   Object.keys(r.items||{}).forEach(function(t){if(r.items[t]>0)lines.push(t+': '+money(r.items[t]))});
   lines.push('মোট: '+money(r.total),'পরিশোধ: '+money(r.paid));
   if(r.surplus>0)lines.push('উদ্বৃত্ত: '+money(r.surplus));
@@ -852,7 +872,7 @@ function voucherSlip(v){
   '<div class="meta"><div><i>ভাউচার নং</i><b>'+esc(bn(v.no))+'</b></div><div><i>তারিখ</i><b>'+fmtDate(v.date)+'</b></div><div><i>খাত</i><b>'+esc(v.group)+'</b></div></div>'+
   '<div class="info"><div><i>খরচের খাত</i><b>'+esc(v.head||'—')+'</b></div><div><i>প্রাপক</i><b>'+esc(v.payee||'—')+'</b></div><div class="w2"><i>বিবরণ</i><b>'+esc(v.note||'—')+'</b></div></div>'+
   '<div class="tt2 one"><div><i>মোট টাকা</i><b>'+money(v.amount)+'</b></div></div>'+
-  '<div class="sg"><span>প্রাপকের স্বাক্ষর</span><span>'+sigImg(v.by)+'অনুমোদনকারী</span></div></div>';
+  '<div class="sg one"><span>'+sigImg(v.by)+'অনুমোদনকারী</span></div></div>';
 }
 function voucherText(v){return [S.settings.org,'খরচের ভাউচার','ভাউচার নং: '+bn(v.no),'তারিখ: '+fmtDate(v.date),'খাত: '+v.group+' — '+v.head,'প্রাপক: '+(v.payee||'-'),'বিবরণ: '+(v.note||'-'),'টাকা: '+money(v.amount)].join('\n')}
 function showRecord(kind,id){
@@ -934,29 +954,32 @@ VIEW.dashboard_after=function(){$('#dm').onchange=function(e){ui.dashMonth=e.tar
 function niceStep(m){if(m<=0)return 1;var p=Math.pow(10,Math.floor(Math.log10(m/4))),n=m/4/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p}
 
 /* receipt */
-function newRD(){var p=ui.preset||{};ui.preset=null;var ps=studentById(p.studentId)||{};return {studentId:p.studentId||'',name:ps.name||'',idNo:ps.idNo||'',cls:ps.cls||'',date:todayISO(),month:p.month||curKey(),items:{},oName:'',oAmt:'',paid:'',paidTouched:false,bookNo:S.lastBook||'',no:'',collector:(S.settings.collectors||[])[0]||'',note:''}}
+function newRD(){var p=ui.preset||{};ui.preset=null;var ps=studentById(p.studentId)||{};return {studentId:p.studentId||'',name:ps.name||'',idNo:ps.idNo||'',cls:ps.cls||'',date:todayISO(),month:p.month||curKey(),months:[p.month||curKey()],sessYear:String(new Date().getFullYear()),items:(p.sess&&ps.id&&sessAmt(ps)?{'সেশন ফি':String(sessAmt(ps))}:{}),oName:'',oAmt:'',paid:'',paidTouched:false,bookNo:S.lastBook||'',no:'',collector:(S.settings.collectors||[])[0]||'',note:''}}
 function rdTotals(d){var t=num(d.oAmt);Object.keys(d.items).forEach(function(k){t+=num(d.items[k])});var paid=d.paidTouched?num(d.paid):t;return {total:t,paid:paid,due:Math.max(0,t-paid),surplus:Math.max(0,paid-t)}}
 function rdRecord(d){
   var s=studentById(d.studentId)||{},t=rdTotals(d),items={},nm=(d.name||'').trim();
   Object.keys(d.items).forEach(function(k){var v=num(d.items[k]);if(v>0)items[k]=v});if(num(d.oAmt)>0){var on=(d.oName||'').trim()||'অন্যান্য';items[on]=(items[on]||0)+num(d.oAmt)}
-  return {id:'',no:d.no||nextNo(S.receipts),bookNo:d.bookNo,studentId:d.studentId,name:s.id?s.name:nm,idNo:s.id?s.idNo:(d.idNo||''),cls:s.id?s.cls:(d.cls||''),date:d.date,month:d.month,items:items,total:t.total,paid:t.paid,due:t.due,surplus:t.surplus,collector:d.collector,note:d.note};
+  var rec={id:'',no:d.no||nextNo(S.receipts),bookNo:d.bookNo,studentId:d.studentId,name:s.id?s.name:nm,idNo:s.id?s.idNo:(d.idNo||''),cls:s.id?s.cls:(d.cls||''),date:d.date,month:(d.months&&d.months.length?d.months.slice().sort()[0]:d.month),items:items,total:t.total,paid:t.paid,due:t.due,surplus:t.surplus,collector:d.collector,note:d.note};
+  var ms=(d.months||[]).slice().sort();if(ms.length>1)rec.months=ms;
+  if(items['সেশন ফি']>0&&d.sessYear)rec.sessYear=String(d.sessYear);
+  return rec;
 }
 VIEW.receipt=function(){
   if(!ui.rd)ui.rd=newRD();
   var d=ui.rd,s=studentById(d.studentId),t=rdTotals(d),st=S.settings;
-  var ms=d.month.split('-'),yrs=[];var cy=new Date().getFullYear();for(var y=cy-2;y<=cy+1;y++)yrs.push(y);
+  var yrs=[],cy=new Date().getFullYear();for(var y=cy-1;y<=cy+1;y++)yrs.push(y);if(!d.months||!d.months.length)d.months=[d.month||curKey()];
+  var feeList=st.feeTypes.indexOf('সেশন ফি')<0?st.feeTypes.concat(['সেশন ফি']):st.feeTypes;
   var colOpts=st.collectors.length?'<select id="rcol" data-f="collector"><option value="">— নির্বাচন করুন —</option>'+opts(st.collectors,d.collector)+'</select>':'<input id="rcol" data-f="collector" value="'+esc(d.collector)+'" placeholder="আদায়কারীর নাম">';
   return '<h1>আয়ের রশিদ</h1>'+
   '<div class="split"><div class="panel"><div class="f">'+
-  '<div class="full sugwrap"><label for="rname">নাম</label><input id="rname" autocomplete="off" value="'+esc(d.name)+'" placeholder="ছাত্র বা যেকোনো ব্যক্তির নাম লিখুন"><div id="rsug" class="sug" hidden></div></div>'+
-  '<div><label for="ridv">আইডি নং'+(s?'':' (ঐচ্ছিক)')+'</label><input id="ridv" '+(s?'readonly ':'')+'value="'+esc(s?bn(s.idNo):d.idNo)+'"></div>'+
+  '<div class="full sugwrap"><label for="rname">নাম</label><input id="rname" autocomplete="off" value="'+esc(d.name)+'" placeholder="নাম বা আইডি নং লিখুন"><div id="rsug" class="sug" hidden></div></div>'+
+  '<div><label for="ridv">আইডি নং'+(s?'':' (লিখলে তথ্য আসবে)')+'</label><input id="ridv" '+(s?'readonly ':'')+'value="'+esc(s?bn(s.idNo):d.idNo)+'"></div>'+
   '<div><label for="rcls">শ্রেণি'+(s?'':' (ঐচ্ছিক)')+'</label><input id="rcls" '+(s?'readonly ':'')+'value="'+esc(s?s.cls||'':d.cls)+'"></div>'+
   '<div><label for="rdate">তারিখ</label><input type="date" id="rdate" data-f="date" value="'+d.date+'"></div>'+
-  '<div><label for="rmon">মাসের নাম</label><select id="rmon">'+MONTHS.map(function(m,i){return '<option value="'+(i+1)+'"'+(+ms[1]===i+1?' selected':'')+'>'+m+'</option>'}).join('')+'</select></div>'+
-  '<div><label for="ryr">সাল</label><select id="ryr">'+yrs.map(function(y){return '<option value="'+y+'"'+(+ms[0]===y?' selected':'')+'>'+bn(y)+'</option>'}).join('')+'</select></div>'+
+  '<div class="full"><label>মাসের নাম (একাধিক মাস বেছে নেওয়া যাবে)</label><details class="mm" id="mm"><summary id="mmsum">'+esc(monthSummary(d.months))+'</summary><div class="mmgrid">'+rcMonthKeys(d.months).map(function(k){return '<label class="mmi"><input type="checkbox" data-mk="'+k+'"'+(d.months.indexOf(k)>-1?' checked':'')+'><span>'+mLabel(k)+'</span></label>'}).join('')+'</div></details></div>'+
   '</div><details class="bab" id="bab"'+(ui.babOpen?' open':'')+'><summary><span>বাবত</span><b id="tBab">'+money(t.total)+'</b></summary><div class="items">'+
-  st.feeTypes.map(function(ft,i){return '<div><label for="it'+i+'">'+esc(ft)+'</label><input inputmode="numeric" id="it'+i+'" data-item="'+esc(ft)+'" value="'+esc(d.items[ft]||'')+'" placeholder="০"></div>'}).join('')+
-  '<div class="oth"><div><label for="oname">অন্য বাবত (নিজে লিখুন)</label><input id="oname" value="'+esc(d.oName)+'" placeholder="যেমন: দান, ভর্তি ফি…"></div><div><label for="oamt">টাকা</label><input inputmode="numeric" id="oamt" value="'+esc(d.oAmt)+'" placeholder="০"></div></div>'+
+  feeList.map(function(ft,i){return '<div><label for="it'+i+'">'+esc(ft)+'</label><input inputmode="numeric" id="it'+i+'" data-item="'+esc(ft)+'" value="'+esc(d.items[ft]||'')+'" placeholder="০"></div>'}).join('')+
+  '<div class="oth"><div><label for="rsy">সেশন সাল (সেশন ফির জন্য)</label><select id="rsy">'+yrs.map(function(y){return '<option value="'+y+'"'+(String(d.sessYear)===String(y)?' selected':'')+'>'+bn(y)+'</option>'}).join('')+'</select></div></div><div class="oth"><div><label for="oname">অন্য বাবত (নিজে লিখুন)</label><input id="oname" value="'+esc(d.oName)+'" placeholder="যেমন: দান, ভর্তি ফি…"></div><div><label for="oamt">টাকা</label><input inputmode="numeric" id="oamt" value="'+esc(d.oAmt)+'" placeholder="০"></div></div>'+
   '</div></details><div class="tot"><div><span>মোট টাকা</span><b id="tTot">'+money(t.total)+'</b></div><div><span>উদ্বৃত্ত</span><b id="tSur">'+money(t.surplus)+'</b></div><div><span>বাকী</span><b id="tDue" class="'+(t.due?'bad':'')+'">'+money(t.due)+'</b></div></div>'+
   '<div class="f" style="margin-top:14px"><div><label for="rpaid">পরিশোধ</label><input inputmode="numeric" id="rpaid" value="'+(d.paidTouched?esc(d.paid):(t.total||''))+'" placeholder="০"></div>'+
   '<div><label for="rbook">বই নং</label><input id="rbook" data-f="bookNo" value="'+esc(d.bookNo)+'"></div>'+
@@ -975,29 +998,51 @@ VIEW.receipt_after=function(){
   function pick(s){
     d.studentId=s.id;d.name=s.name;d.idNo=s.idNo||'';d.cls=s.cls||'';
     nin.value=s.name;iv.value=bn(s.idNo);iv.readOnly=true;cv.value=s.cls||'';cv.readOnly=true;sug.hidden=true;
-    if(!d.items['বেতন']&&num(s.fee)){var inp=document.querySelector('[data-item="বেতন"]');if(inp){inp.value=num(s.fee);d.items['বেতন']=String(num(s.fee))}}
+    if(!d.items['বেতন']&&num(s.fee)){var inp=document.querySelector('[data-item="বেতন"]');var v=num(s.fee)*(d.months.length||1);if(inp){inp.value=v;d.items['বেতন']=String(v)}}
     upd();
   }
   function unlink(){if(d.studentId){d.studentId='';iv.readOnly=false;cv.readOnly=false;iv.value='';cv.value='';d.idNo='';d.cls=''}}
-  function matches(q){q=q.trim().toLowerCase();if(!q)return[];return S.students.filter(function(x){return x.name.toLowerCase().indexOf(q)>-1||String(x.idNo).indexOf(q)>-1||bn(x.idNo).indexOf(q)>-1}).slice(0,8)}
+  function matches(q){
+    q=q.trim().toLowerCase();if(!q)return[];var qd=nd(q);
+    var r=S.students.filter(function(x){return x.name.toLowerCase().indexOf(q)>-1||nd(x.idNo).indexOf(qd)>-1});
+    r.sort(function(a,b){var ea=nd(a.idNo)===qd?0:1,eb=nd(b.idNo)===qd?0:1;return ea-eb||byId(a,b)});return r.slice(0,8)}
+  function idExact(q){
+    var qd=nd(q);if(!/^\d+$/.test(qd))return null;
+    var ex=S.students.filter(function(x){return nd(x.idNo)===qd});if(ex.length!==1)return null;
+    var more=S.students.some(function(x){var n=nd(x.idNo);return n!==qd&&n.indexOf(qd)===0});
+    return more?null:ex[0]}
+  function showSug(q){
+    var m=matches(q);
+    sug.innerHTML=m.map(function(x){return '<button type="button" class="sugi" data-sid="'+x.id+'"><b>'+esc(x.name)+'</b><span>আইডি '+esc(bn(x.idNo))+(x.cls?' · '+esc(x.cls):'')+'</span></button>'}).join('');
+    sug.hidden=!m.length;return m}
   nin.addEventListener('input',function(){
     d.name=nin.value;var q=nin.value.trim().toLowerCase();
     var ex=S.students.filter(function(x){return x.name.trim().toLowerCase()===q});
     if(ex.length===1){pick(ex[0]);return}
-    unlink();
-    var m=matches(nin.value);
-    sug.innerHTML=m.map(function(x){return '<button type="button" class="sugi" data-sid="'+x.id+'"><b>'+esc(x.name)+'</b><span>আইডি '+esc(bn(x.idNo))+(x.cls?' · '+esc(x.cls):'')+'</span></button>'}).join('');
-    sug.hidden=!m.length;upd();
+    var ie=idExact(nin.value);if(ie){pick(ie);return}
+    unlink();showSug(nin.value);upd();
   });
+  nin.addEventListener('keydown',function(e){if(e.key==='Enter'){var m=matches(nin.value);if(m.length){e.preventDefault();pick(m[0])}}});
   sug.addEventListener('mousedown',function(e){e.preventDefault()});
   sug.addEventListener('click',function(e){var b=e.target.closest('[data-sid]');if(b){var x=studentById(b.dataset.sid);if(x)pick(x)}});
   nin.addEventListener('blur',function(){setTimeout(function(){sug.hidden=true},150)});
-  iv.addEventListener('input',function(){if(!d.studentId){d.idNo=iv.value;upd()}});
+  iv.addEventListener('input',function(){if(d.studentId)return;d.idNo=iv.value;var ie=idExact(iv.value);if(ie){pick(ie);return}if(iv.value.trim()){showSug(iv.value)}else sug.hidden=true;upd()});
+  iv.addEventListener('keydown',function(e){if(e.key==='Enter'&&!d.studentId){var m=matches(iv.value);if(m.length){e.preventDefault();pick(m[0])}}});
+  iv.addEventListener('blur',function(){setTimeout(function(){sug.hidden=true},150)});
   cv.addEventListener('input',function(){if(!d.studentId){d.cls=cv.value;upd()}});
   $('#oname').addEventListener('input',function(e){d.oName=e.target.value;upd()});$('#oamt').addEventListener('input',function(e){d.oAmt=e.target.value;upd()});
   $('#rpaid').addEventListener('input',function(e){d.paidTouched=true;d.paid=e.target.value;upd()});
-  function mon(){d.month=$('#ryr').value+'-'+pad(+$('#rmon').value);upd()}
-  $('#rmon').onchange=mon;$('#ryr').onchange=mon;
+  $('#rsy').onchange=function(e){d.sessYear=e.target.value;upd()};
+  $('#mm').addEventListener('toggle',function(e){ui.mmOpen=e.target.open});
+  if(ui.mmOpen)$('#mm').open=true;
+  document.querySelectorAll('#mm [data-mk]').forEach(function(cb){cb.addEventListener('change',function(){
+    var prev=d.months.length,sel=[];document.querySelectorAll('#mm [data-mk]').forEach(function(x){if(x.checked)sel.push(x.dataset.mk)});
+    if(!sel.length){cb.checked=true;toast('অন্তত একটি মাস বেছে নিন');return}
+    d.months=sel.sort();d.month=d.months[0];$('#mmsum').textContent=monthSummary(d.months);
+    var stu=studentById(d.studentId);
+    if(stu&&num(stu.fee)){var cur=d.items['বেতন'];if(!cur||num(cur)===num(stu.fee)*prev){var inp=document.querySelector('[data-item="বেতন"]');d.items['বেতন']=String(num(stu.fee)*d.months.length);if(inp)inp.value=d.items['বেতন']}}
+    upd();
+  })});
   $('#rclear').onclick=function(){ui.rd=null;render()};
   $('#bab').addEventListener('toggle',function(e){ui.babOpen=e.target.open});
   $('#rsave').onclick=function(){
@@ -1005,7 +1050,7 @@ VIEW.receipt_after=function(){
     var rec=rdRecord(d);if(rec.total<=0){toast('অন্তত একটি খাতে টাকা লিখুন');return}
     if(S.receipts.some(function(x){return String(x.no)===String(rec.no)&&String(x.bookNo)===String(rec.bookNo)})){toast('এই বই নং ও রশিদ নং আগেই ব্যবহার হয়েছে');return}
     rec.id=uid();rec.created=Date.now();S.receipts.push(rec);S.lastBook=d.bookNo;save();
-    var keep={date:d.date,bookNo:d.bookNo,collector:d.collector,month:d.month};ui.rd=newRD();Object.assign(ui.rd,keep);
+    var keep={date:d.date,bookNo:d.bookNo,collector:d.collector,month:d.month,months:d.months};ui.rd=newRD();Object.assign(ui.rd,keep);
     render();showRecord('r',rec.id);
   };
 };
@@ -1045,7 +1090,7 @@ VIEW.voucher_after=function(){
 
 /* list */
 VIEW.list=function(){
-  var rows=S.receipts.map(function(x){return {t:'r',x:x,d:x.date,no:x.no,txt:x.name+(x.month?' · '+mLabel(x.month):''),amt:x.paid}}).concat(S.vouchers.map(function(x){return {t:'v',x:x,d:x.date,no:x.no,txt:x.group+' — '+x.head+(x.payee?' · '+x.payee:''),amt:x.amount}}));
+  var rows=S.receipts.map(function(x){return {t:'r',x:x,d:x.date,no:x.no,txt:x.name+(rMonths(x).length?' · '+rMonths(x).map(mLabel).join(', '):''),amt:x.paid}}).concat(S.vouchers.map(function(x){return {t:'v',x:x,d:x.date,no:x.no,txt:x.group+' — '+x.head+(x.payee?' · '+x.payee:''),amt:x.amount}}));
   rows=rows.filter(function(r){return (ui.listType==='all'||ui.listType===r.t)&&(!ui.listMonth||r.d.indexOf(ui.listMonth)===0)&&(!ui.listQ||(r.txt+' '+r.no+' '+(r.x.bookNo||'')).toLowerCase().indexOf(ui.listQ.toLowerCase())>=0)}).sort(function(a,b){return b.d.localeCompare(a.d)||(b.x.created||0)-(a.x.created||0)});
   var inc=sum(rows.filter(function(r){return r.t==='r'}),function(r){return r.amt}),exp=sum(rows.filter(function(r){return r.t==='v'}),function(r){return r.amt});
   return '<h1>রশিদ ও ভাউচার তালিকা</h1>'+
@@ -1065,7 +1110,7 @@ VIEW.list_after=function(){
 /* students */
 function newSD(s){return s?Object.assign({},s):{id:'',name:'',father:'',address:'',mobile:'',dob:'',admDate:todayISO(),idNo:nextStudentId(),cls:(S.settings.classes[0]||''),fee:'',type:'আবাসিক',photo:''}}
 VIEW.students=function(){
-  var list=S.students.filter(function(s){return (!ui.stClass||s.cls===ui.stClass)&&(!ui.stType||s.type===ui.stType)&&(!ui.stQ||(s.name+' '+s.father+' '+s.idNo+' '+s.mobile).toLowerCase().indexOf(ui.stQ.toLowerCase())>=0)}).sort(function(a,b){return num(a.idNo)-num(b.idNo)});
+  var list=S.students.filter(function(s){return (!ui.stClass||s.cls===ui.stClass)&&(!ui.stType||s.type===ui.stType)&&(!ui.stQ||(s.name+' '+s.father+' '+s.idNo+' '+s.mobile).toLowerCase().indexOf(ui.stQ.toLowerCase())>=0)}).sort(byId);
   var sel=studentById(ui.selStu);if(!sel||list.indexOf(sel)<0)sel=list[0]||null;ui.selStu=sel?sel.id:'';
   var cards=list.length?list.map(function(s){return '<button type="button" class="stc'+(sel&&s.id===sel.id?' on':'')+'" data-act="pick" data-id="'+s.id+'">'+photoTag(s)+'<span class="stx"><b>'+esc(s.name)+'</b><span>আইডি '+esc(bn(s.idNo))+' · '+esc(s.cls||'')+'</span></span></button>'}).join(''):'<div class="empty">কোনো শিক্ষার্থী নেই</div>';
   return '<div class="bar"><h1>ছাত্রদের তালিকা <span class="cnt2">'+bn(list.length)+'</span></h1><button class="btn" data-act="newstu">+ নতুন ভর্তি</button></div>'+
@@ -1119,9 +1164,9 @@ var nf=function(n){return n?bn(Math.round(n).toLocaleString('en-IN')):''};
 function bookHTML(s,y){
   var st=S.settings,body='',mob='';
   for(var i=0;i<12;i++){
-    var k=y+'-'+pad(i+1),rs=S.receipts.filter(function(r){return r.studentId===s.id&&r.month===k}).sort(function(a,b){return a.date.localeCompare(b.date)});
-    var g=function(t){return sum(rs,function(r){return (r.items&&r.items[t])||0})};
-    var tot=sum(rs,function(r){return r.total}),paid=sum(rs,function(r){return r.paid});
+    var k=y+'-'+pad(i+1),rs=S.receipts.filter(function(r){return r.studentId===s.id&&rShare(r,k)>0}).sort(function(a,b){return a.date.localeCompare(b.date)});
+    var g=function(t){return sum(rs,function(r){return ((r.items&&r.items[t])||0)*rShare(r,k)})};
+    var tot=sum(rs,function(r){return r.total*rShare(r,k)}),paid=sum(rs,function(r){return r.paid*rShare(r,k)});
     var sur=Math.max(0,paid-tot),due=rs.length?Math.max(0,tot-paid):0;
     var nos=rs.map(function(r){return bn(r.no)}).join(', '),cols=[];rs.forEach(function(r){if(r.collector&&cols.indexOf(r.collector)<0)cols.push(r.collector)});
     body+='<tr><th class="mn">'+MONTHS[i]+'</th><td>'+nf(g('বেতন'))+'</td><td>'+nf(g('খোরাকি'))+'</td><td>'+nf(g('কোচিং ফি'))+'</td><td>'+nf(g('পরীক্ষার ফি'))+'</td><td class="bl">'+nf(tot)+'</td><td class="bl">'+nf(paid)+'</td><td>'+esc(nos)+'</td><td>'+nf(sur)+'</td><td class="'+(due?'dn':'')+'">'+nf(due)+'</td><td class="sgn">'+cols.map(function(c){return sigImg(c,'sigb')}).join(' ')+'</td></tr>';
@@ -1136,13 +1181,13 @@ function bookHTML(s,y){
   var mobile='<div class="bkm"><div class="bm-head"><b>'+esc(st.org)+'</b><span>বেতন আদায় বহি</span></div>'+
   '<div class="bm-id"><div><i>আইডি নং</i><b>'+esc(bn(s.idNo||''))+'</b></div><div><i>শ্রেণী</i><b>'+esc(s.cls||'—')+'</b></div><div><i>ভর্তির তারিখ</i><b>'+fmtDate(s.admDate)+'</b></div></div>'+
   '<dl class="bm-info"><dt>শিক্ষার্থীর নাম</dt><dd>'+esc(s.name)+'</dd><dt>পিতার নাম</dt><dd>'+esc(s.father||'—')+'</dd><dt>ঠিকানা</dt><dd>'+esc(s.address||'—')+'</dd><dt>মোবাইল নং</dt><dd>'+esc(bn(s.mobile||'—'))+'</dd><dt>জন্ম তারিখ</dt><dd>'+fmtDate(s.dob)+'</dd><dt>ধরন</dt><dd>'+esc(s.type||'—')+'</dd><dt>ধার্যকৃত টাকা</dt><dd>'+(num(s.fee)?money(num(s.fee)):'—')+'</dd></dl>'+
-  '<div class="bm-sec">একবারের ফি</div><div class="bm-one"><div><i>ভর্তি ফি</i><b>'+(nf(sumItem(s.id,'ভর্তি ফি/সেশন ফি'))||'—')+'</b></div><div><i>ড্রেস</i><b>'+(nf(sumItem(s.id,'ড্রেস'))||'—')+'</b></div><div><i>আইডি</i><b>'+(nf(sumItem(s.id,'আইডি কার্ড'))||'—')+'</b></div><div><i>টুপি</i><b>'+(nf(sumItem(s.id,'টুপি'))||'—')+'</b></div><div><i>টি-শার্ট</i><b>'+(nf(sumItem(s.id,'টি-শার্ট'))||'—')+'</b></div></div>'+
+  '<div class="bm-sec">একবারের ফি</div><div class="bm-one"><div><i>ভর্তি ফি</i><b>'+(nf(sumItem(s.id,'ভর্তি ফি/সেশন ফি'))||'—')+'</b></div><div><i>ড্রেস</i><b>'+(nf(sumItem(s.id,'ড্রেস'))||'—')+'</b></div><div><i>আইডি</i><b>'+(nf(sumItem(s.id,'আইডি কার্ড'))||'—')+'</b></div><div><i>টুপি</i><b>'+(nf(sumItem(s.id,'টুপি'))||'—')+'</b></div><div><i>টি-শার্ট</i><b>'+(nf(sumItem(s.id,'টি-শার্ট'))||'—')+'</b></div><div><i>সেশন ফি '+bn(y)+'</i><b>'+(nf(sessPaid(s.id,y))||'—')+'</b></div></div>'+
   '<div class="bm-sec">মাসের হিসাব — '+bn(y)+'</div>'+mob+'</div>';
   return '<div class="bk-fit"><div class="book"><div class="bk-top"><div class="bk-box">বিভাগ/ শ্রেণী: '+esc(s.cls||'')+'</div>'+
   '<div class="bk-t"><h3>'+esc(st.org)+'</h3><h4>বেতন আদায় বহি</h4></div>'+
   '<div class="bk-r"><div class="bk-dash">ভর্তির তারিখ- '+fmtDate(s.admDate)+'</div><div class="bk-box">আইডি নং - '+esc(bn(s.idNo||''))+'</div></div></div>'+
   '<table class="bk-info"><tr><th>শিক্ষার্থীর নাম</th><td>'+esc(s.name)+'</td><th>জন্ম তারিখ</th><td>'+fmtDate(s.dob)+'</td></tr><tr><th>পিতার নাম</th><td>'+esc(s.father||'')+'</td><th>মোবাইল নং</th><td>'+esc(bn(s.mobile||''))+'</td></tr><tr><th>ঠিকানা</th><td>'+esc(s.address||'')+'</td><th>মোবাইল নং</th><td></td></tr></table>'+
-  '<table class="bk-fee"><tr><th>ধার্যকৃত টাকা</th><td class="v">'+(num(s.fee)?bn(num(s.fee)):'')+'</td><td class="ty">'+chk('আবাসিক')+' &nbsp;'+chk('অনাবাসিক')+' &nbsp;'+chk('ডে-কেয়ার')+'</td><th>ভর্তি ফি/<br>সেশন ফি</th><td class="v">'+nf(sumItem(s.id,'ভর্তি ফি/সেশন ফি'))+'</td><td class="mini"><div><i>ড্রেস-</i>'+nf(sumItem(s.id,'ড্রেস'))+'</div><div><i>আইডি-</i>'+nf(sumItem(s.id,'আইডি কার্ড'))+'</div><div><i>টুপি-</i>'+nf(sumItem(s.id,'টুপি'))+'</div><div><i>টি-শার্ট</i>'+nf(sumItem(s.id,'টি-শার্ট'))+'</div></td></tr></table>'+
+  '<table class="bk-fee"><tr><th>ধার্যকৃত টাকা</th><td class="v">'+(num(s.fee)?bn(num(s.fee)):'')+'</td><td class="ty">'+chk('আবাসিক')+' &nbsp;'+chk('অনাবাসিক')+' &nbsp;'+chk('ডে-কেয়ার')+'</td><th>ভর্তি ফি/<br>সেশন ফি</th><td class="v">'+nf(sumItem(s.id,'ভর্তি ফি/সেশন ফি'))+'</td><td class="mini"><div><i>ড্রেস-</i>'+nf(sumItem(s.id,'ড্রেস'))+'</div><div><i>আইডি-</i>'+nf(sumItem(s.id,'আইডি কার্ড'))+'</div><div><i>টুপি-</i>'+nf(sumItem(s.id,'টুপি'))+'</div><div><i>টি-শার্ট</i>'+nf(sumItem(s.id,'টি-শার্ট'))+'</div><div><i>সেশন '+bn(y)+'-</i>'+nf(sessPaid(s.id,y))+'</div></td></tr></table>'+
   '<div class="bk-scroll"><table class="bk-main"><thead><tr><th>মাসের নাম</th><th>বেতন</th><th>খোরাকী</th><th>কোচিং ফি</th><th>পরীক্ষার ফি</th><th class="bl">মোট টাকা</th><th class="bl">পরিশোধ</th><th>রশিদ নং</th><th>উদ্বৃত্ত</th><th>বাকী</th><th>স্বাক্ষর</th></tr></thead><tbody>'+body+'</tbody></table></div></div></div>';
 }
 function fitBook(){
@@ -1282,19 +1327,32 @@ async function saveFile(name,data){
 }
 
 /* dues */
+function sessionPanel(){
+  var cy=new Date().getFullYear(),y=ui.sessYear||String(cy),yrs=[cy-1,cy,cy+1];
+  var rows=S.students.filter(function(x){return (!ui.duesClass||x.cls===ui.duesClass)&&(!x.admDate||x.admDate.slice(0,4)<=y)}).sort(byId).map(function(x){var f=sessAmt(x),p=sessPaid(x.id,y);return {s:x,fee:f,paid:p,due:Math.max(0,f-p)}});
+  var tf=sum(rows,function(x){return x.fee}),tp=sum(rows,function(x){return x.paid}),td=sum(rows,function(x){return x.due});
+  return '<div class="panel" style="margin-top:20px"><h2>বার্ষিক সেশন ফি</h2><div class="f" style="margin:14px 16px 0"><div><label for="sy">সেশন সাল</label><select id="sy">'+yrs.map(function(v){return '<option value="'+v+'"'+(String(v)===String(y)?' selected':'')+'>'+bn(v)+'</option>'}).join('')+'</select></div>'+
+  '<div><label for="sfee">সেশন ফির পরিমাণ (সবার জন্য)</label><input inputmode="numeric" id="sfee" value="'+esc(S.settings.sessionFee||'')+'" placeholder="০"'+(RO?' readonly':'')+'></div></div>'+
+  '<div class="hint" style="margin:8px 16px;font-size:13px;opacity:.75">নতুন সাল শুরু হলেই সেশন ফি নিজে থেকে খালি হয়ে সবার বাকী দেখাবে।</div>'+
+  '<div class="tablewrap" style="margin:0 16px 16px"><table><thead><tr><th>আইডি</th><th>নাম</th><th>শ্রেণী</th><th class="n">ধার্য</th><th class="n">পরিশোধ</th><th class="n">বাকী</th><th>অবস্থা</th><th></th></tr></thead><tbody>'+
+  (rows.length?rows.map(function(x){return '<tr><td>'+esc(bn(x.s.idNo))+'</td><td>'+esc(x.s.name)+'</td><td>'+esc(x.s.cls)+'</td><td class="n">'+money(x.fee)+'</td><td class="n">'+money(x.paid)+'</td><td class="n '+(x.due?'bad':'')+'">'+money(x.due)+'</td><td><span class="pill '+(!x.fee?'none">নির্ধারিত নয়':x.due?'due">বকেয়া':'ok">পরিশোধিত')+'</span></td><td>'+(x.due&&!RO?'<button class="btn sm ghost" data-act="stupay" data-sess="1" data-id="'+x.s.id+'" data-m="'+curKey()+'">রশিদ কাটুন</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="8" class="empty">কোনো শিক্ষার্থী নেই</td></tr>')+
+  '</tbody><tfoot><tr><td colspan="3">মোট</td><td class="n">'+money(tf)+'</td><td class="n">'+money(tp)+'</td><td class="n">'+money(td)+'</td><td colspan="2"></td></tr></tfoot></table></div></div>';
+}
 VIEW.dues=function(){
-  var k=ui.duesMonth,rows=dueRows(k).filter(function(x){return (!ui.duesClass||x.s.cls===ui.duesClass)&&(ui.duesFilter==='all'||(ui.duesFilter==='due'?x.due>0:x.due===0))}).sort(function(a,b){return num(a.s.idNo)-num(b.s.idNo)});
+  var k=ui.duesMonth,rows=dueRows(k).filter(function(x){return (!ui.duesClass||x.s.cls===ui.duesClass)&&(ui.duesFilter==='all'||(ui.duesFilter==='due'?x.due>0:x.due===0))}).sort(function(a,b){return byId(a.s,b.s)});
   var tf=sum(rows,function(x){return x.fee}),tp=sum(rows,function(x){return x.paid}),td=sum(rows,function(x){return x.due});
   return '<div class="bar"><div><h1>মাসিক বেতন ও বকেয়া</h1></div></div>'+
   '<div class="row" style="margin-bottom:14px;align-items:flex-end"><div><label for="dmo">মাস</label>'+monthSelect('dmo',k)+'</div><div><label for="dcl">শ্রেণী</label><select id="dcl"><option value="">সব শ্রেণী</option>'+opts(S.settings.classes,ui.duesClass)+'</select></div>'+
   '<div class="seg" id="dfl"><button data-v="all" class="'+(ui.duesFilter==='all'?'on':'')+'">সব</button><button data-v="due" class="'+(ui.duesFilter==='due'?'on':'')+'">বকেয়া</button><button data-v="paid" class="'+(ui.duesFilter==='paid'?'on':'')+'">পরিশোধিত</button></div></div>'+
   '<div class="tablewrap"><table><thead><tr><th>আইডি</th><th>নাম</th><th>শ্রেণী</th><th class="n">ধার্য</th><th class="n">পরিশোধ</th><th class="n">বাকী</th><th>অবস্থা</th><th></th></tr></thead><tbody>'+
   (rows.length?rows.map(function(x){return '<tr><td>'+esc(bn(x.s.idNo))+'</td><td>'+esc(x.s.name)+'</td><td>'+esc(x.s.cls)+'</td><td class="n">'+money(x.fee)+'</td><td class="n">'+money(x.paid)+'</td><td class="n '+(x.due?'bad':'')+'">'+money(x.due)+'</td><td><span class="pill '+(x.due?'due">বকেয়া':'ok">পরিশোধিত')+'</span></td><td>'+(x.due?'<button class="btn sm ghost" data-act="stupay" data-id="'+x.s.id+'" data-m="'+k+'">রশিদ কাটুন</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="8" class="empty">কোনো শিক্ষার্থী নেই</td></tr>')+
-  '</tbody><tfoot><tr><td colspan="3">মোট ('+bn(rows.length)+' জন)</td><td class="n">'+money(tf)+'</td><td class="n">'+money(tp)+'</td><td class="n">'+money(td)+'</td><td colspan="2"></td></tr></tfoot></table></div>';
+  '</tbody><tfoot><tr><td colspan="3">মোট ('+bn(rows.length)+' জন)</td><td class="n">'+money(tf)+'</td><td class="n">'+money(tp)+'</td><td class="n">'+money(td)+'</td><td colspan="2"></td></tr></tfoot></table></div>'+sessionPanel();
 };
 VIEW.dues_after=function(){
   $('#dmo').onchange=function(e){ui.duesMonth=e.target.value;render()};$('#dcl').onchange=function(e){ui.duesClass=e.target.value;render()};
   document.querySelectorAll('#dfl button').forEach(function(b){b.onclick=function(){ui.duesFilter=b.dataset.v;render()}});
+  $('#sy').onchange=function(e){ui.sessYear=e.target.value;render()};
+  $('#sfee').addEventListener('change',function(e){if(RO)return;S.settings.sessionFee=String(num(e.target.value)||'');save();render()});
 };
 
 /* report */
@@ -1455,7 +1513,7 @@ document.addEventListener('click',function(e){
   if(a==='pick'){ui.selStu=t.dataset.id;render();if(window.innerWidth<900){var pn=$('#stuPane');if(pn)pn.scrollIntoView({block:'start'})}return}
   if(a==='stuedit'){ui.sd=newSD(studentById(t.dataset.id));return studentForm()}
   if(a==='studel'){var sid=t.dataset.id;return confirmBox('এই শিক্ষার্থীকে তালিকা থেকে মুছবেন? আগের রশিদ থাকবে।',function(){S.students=S.students.filter(function(x){return x.id!==sid});save();render()})}
-  if(a==='stupay'){ui.preset={studentId:t.dataset.id,month:t.dataset.m};ui.rd=null;location.hash='receipt';return}
+  if(a==='stupay'){ui.preset={studentId:t.dataset.id,month:t.dataset.m,sess:t.dataset.sess==='1'};ui.rd=null;location.hash='receipt';return}
   if(a==='sample')return loadSample();
   if(a==='clearsample')return confirmBox('নমুনা হিসাবে যোগ করা সব তথ্য মুছবেন? আপনার নিজের তথ্য থাকবে।',clearSample);
   if(a==='resetall')return confirmBox('সব শিক্ষার্থী, রশিদ ও ভাউচার স্থায়ীভাবে মুছে যাবে। আগে ব্যাকআপ নিয়েছেন তো?',function(){var s=S.settings;S=blank();S.settings=s;save();ui.rd=ui.vd=null;render();toast('সব তথ্য মুছে ফেলা হয়েছে')});
