@@ -110,7 +110,12 @@ tfoot td{font-weight:700;background:var(--bg)}
 .photo.lg{width:110px;height:132px}
 .photo.ph{display:grid;place-items:center;color:#fff;font-size:11px;text-align:center;line-height:1.3}
 .note{font-size:13px;color:var(--muted)}
-.oth{grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line,#ccc)}.mm{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.oth{grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line,#ccc)}.inner#view{position:relative;padding:30px 18px 26px;border:2px solid var(--brand);border-radius:22px;background:color-mix(in srgb,var(--brand-soft) 45%,var(--bg));box-shadow:inset 0 0 0 5px var(--bg),inset 0 0 0 6px color-mix(in srgb,var(--brand) 40%,transparent),0 6px 22px rgba(0,0,0,.06)}
+.inner#view::before,.inner#view::after{content:"";position:absolute;width:26px;height:26px;border:3px solid var(--brand);pointer-events:none;opacity:.85}
+.inner#view::before{top:9px;left:9px;border-right:0;border-bottom:0;border-top-left-radius:12px}
+.inner#view::after{bottom:9px;right:9px;border-left:0;border-top:0;border-bottom-right-radius:12px}
+@media(max-width:640px){.inner#view{padding:32px 10px 26px;border-radius:18px}}
+.mm{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .mm>summary{cursor:pointer;padding:9px 12px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:8px}
 .mm>summary::after{content:"▾";opacity:.6}.mm[open]>summary::after{content:"▴"}
 .mmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;padding:6px 10px 10px;border-top:1px solid var(--line);max-height:260px;overflow:auto}
@@ -999,7 +1004,7 @@ function rdRecord(d){
   Object.keys(d.items).forEach(function(k){var v=num(d.items[k]);if(v>0)items[k]=v});if(num(d.oAmt)>0){var on=(d.oName||'').trim()||'অন্যান্য';items[on]=(items[on]||0)+num(d.oAmt)}
   var rec={id:'',no:d.no||nextNo(S.receipts),bookNo:d.bookNo,studentId:d.studentId,name:s.id?s.name:nm,idNo:s.id?s.idNo:(d.idNo||''),cls:s.id?s.cls:(d.cls||''),date:d.date,month:(d.months&&d.months.length?d.months.slice().sort()[0]:d.month),items:items,total:t.total,paid:t.paid,due:t.due,surplus:t.surplus,collector:d.collector,note:d.note};
   var ms=(d.months||[]).slice().sort();if(ms.length>1)rec.months=ms;
-  if(items['সেশন ফি']>0&&d.sessYear)rec.sessYear=String(d.sessYear);
+  if(items['সেশন ফি']>0)rec.sessYear=String((d.date||todayISO()).slice(0,4));
   return rec;
 }
 VIEW.receipt=function(){
@@ -1017,7 +1022,7 @@ VIEW.receipt=function(){
   '<div class="full"><label>মাসের নাম (একাধিক মাস বেছে নেওয়া যাবে)</label><details class="mm" id="mm"><summary id="mmsum">'+esc(monthSummary(d.months))+'</summary><div class="mmgrid">'+rcMonthKeys(d.months).map(function(k){return '<label class="mmi"><input type="checkbox" data-mk="'+k+'"'+(d.months.indexOf(k)>-1?' checked':'')+'><span>'+mLabel(k)+'</span></label>'}).join('')+'</div></details></div>'+
   '</div><details class="bab" id="bab"'+(ui.babOpen?' open':'')+'><summary><span>বাবত</span><b id="tBab">'+money(t.total)+'</b></summary><div class="items">'+
   feeList.map(function(ft,i){return '<div><label for="it'+i+'">'+esc(ft)+'</label><input inputmode="numeric" id="it'+i+'" data-item="'+esc(ft)+'" value="'+esc(d.items[ft]||'')+'" placeholder="০"></div>'}).join('')+
-  '<div class="oth"><div><label for="rsy">সেশন সাল (সেশন ফির জন্য)</label><select id="rsy">'+yrs.map(function(y){return '<option value="'+y+'"'+(String(d.sessYear)===String(y)?' selected':'')+'>'+bn(y)+'</option>'}).join('')+'</select></div></div><div class="oth"><div><label for="oname">অন্য বাবত (নিজে লিখুন)</label><input id="oname" value="'+esc(d.oName)+'" placeholder="যেমন: দান, ভর্তি ফি…"></div><div><label for="oamt">টাকা</label><input inputmode="numeric" id="oamt" value="'+esc(d.oAmt)+'" placeholder="০"></div></div>'+
+  '<div class="oth"><div><label for="oname">অন্য বাবত (নিজে লিখুন)</label><input id="oname" value="'+esc(d.oName)+'" placeholder="যেমন: দান, ভর্তি ফি…"></div><div><label for="oamt">টাকা</label><input inputmode="numeric" id="oamt" value="'+esc(d.oAmt)+'" placeholder="০"></div></div>'+
   '</div></details><div class="tot"><div><span>মোট টাকা</span><b id="tTot">'+money(t.total)+'</b></div><div><span>উদ্বৃত্ত</span><b id="tSur">'+money(t.surplus)+'</b></div><div><span>বাকী</span><b id="tDue" class="'+(t.due?'bad':'')+'">'+money(t.due)+'</b></div></div>'+
   '<div class="f" style="margin-top:14px"><div><label for="rpaid">পরিশোধ</label><input inputmode="numeric" id="rpaid" value="'+(d.paidTouched?esc(d.paid):(t.total||''))+'" placeholder="০"></div>'+
   '<div><label for="rbook">বই নং</label><input id="rbook" data-f="bookNo" value="'+esc(d.bookNo)+'"></div>'+
@@ -1070,7 +1075,6 @@ VIEW.receipt_after=function(){
   cv.addEventListener('input',function(){if(!d.studentId){d.cls=cv.value;upd()}});
   $('#oname').addEventListener('input',function(e){d.oName=e.target.value;upd()});$('#oamt').addEventListener('input',function(e){d.oAmt=e.target.value;upd()});
   $('#rpaid').addEventListener('input',function(e){d.paidTouched=true;d.paid=e.target.value;upd()});
-  $('#rsy').onchange=function(e){d.sessYear=e.target.value;upd()};
   $('#mm').addEventListener('toggle',function(e){ui.mmOpen=e.target.open});
   if(ui.mmOpen)$('#mm').open=true;
   document.querySelectorAll('#mm [data-mk]').forEach(function(cb){cb.addEventListener('change',function(){
@@ -1146,7 +1150,7 @@ VIEW.list_after=function(){
 };
 
 /* students */
-function newSD(s){return s?Object.assign({},s):{id:'',name:'',father:'',address:'',mobile:'',dob:'',admDate:todayISO(),idNo:nextStudentId(),cls:(S.settings.classes[0]||''),fee:'',type:'আবাসিক',photo:''}}
+function newSD(s){return s?Object.assign({},s):{id:'',name:'',father:'',address:'',mobile:'',dob:'',admDate:'',idNo:nextStudentId(),cls:(S.settings.classes[0]||''),fee:'',type:'আবাসিক',photo:''}}
 VIEW.students=function(){
   var list=S.students.filter(function(s){return (!ui.stClass||s.cls===ui.stClass)&&(!ui.stType||s.type===ui.stType)&&(!ui.stQ||(s.name+' '+s.father+' '+s.idNo+' '+s.mobile).toLowerCase().indexOf(ui.stQ.toLowerCase())>=0)}).sort(byId);
   var sel=studentById(ui.selStu);if(!sel||list.indexOf(sel)<0)sel=list[0]||null;ui.selStu=sel?sel.id:'';
@@ -1506,7 +1510,7 @@ VIEW.admin_after=function(){
     L.forEach(function(r){var id=String(r[1]);if(have[id]||hn[r[2]+'|'+nd(r[3])]){skip++;return}add.push(r)});
     openModal('<h2>২০২৭ তালিকা থেকে ছাত্র যোগ</h2><div class="warnbox">তালিকায় মোট '+bn(L.length)+' জন। <b>নতুন যোগ হবে: '+bn(add.length)+' জন</b>।<br>আগে থেকে অ্যাপে আছে (আইডি বা নাম+মোবাইল মিললে) বাদ যাবে: '+bn(skip)+' জন।</div><p style="margin:10px 0;font-size:13.5px">আইডি নম্বরের ক্রমে সাজানো থাকবে। বেতন, বাবার নাম, ঠিকানা পরে ছাত্রের ফর্ম থেকে বসাতে পারবেন।</p><div class="row"><button class="btn" id="implgo"'+(add.length?'':' disabled')+'>যোগ করুন</button><button class="btn ghost" data-act="mclose">বাতিল</button></div>');
     $('#implgo').onclick=function(){
-      add.forEach(function(r){S.students.push({id:uid(),name:r[2],father:'',address:'',mobile:r[3],dob:'',admDate:todayISO(),idNo:String(r[1]),cls:r[0],fee:'',type:TY[r[4]],photo:''})});
+      add.forEach(function(r){S.students.push({id:uid(),name:r[2],father:'',address:'',mobile:r[3],dob:'',admDate:'',idNo:String(r[1]),cls:r[0],fee:'',type:TY[r[4]],photo:''})});
       var cl=S.settings.classes;L.forEach(function(r){if(cl.indexOf(r[0])<0)cl.push(r[0])});
       S.students.sort(byId);save();closeModal();render();toast(bn(add.length)+' জন ছাত্র যোগ হয়েছে')};
   };
