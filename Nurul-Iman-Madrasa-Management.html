@@ -386,10 +386,10 @@ details.bab[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px
 .bk-fee th{width:13%}
 .bk-fee td.v{width:11%}
 .bk-fee td.ty{white-space:nowrap}
-.bk-fee td.mini{padding:0;width:17%;text-align:left}
-.bk-fee .mini div{border-bottom:1px solid #000;padding:0 6px;font-size:12px;min-height:21px}
-.bk-fee .mini div:last-child{border-bottom:0}
-.bk-fee .mini i{font-style:normal;margin-right:5px}
+.bk-fee td.bkmini{padding:0;width:17%;text-align:left}
+.bk-fee .bkmini div{border-bottom:1px solid #000;padding:0 6px;font-size:12px;min-height:21px}
+.bk-fee .bkmini div:last-child{border-bottom:0}
+.bk-fee .bkmini i{font-style:normal;margin-right:5px}
 .cb{font-size:17px;color:#2b7a2b}
 .bk-scroll{overflow-x:auto}
 .bk-main{min-width:720px}
@@ -438,7 +438,7 @@ details.bab[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px
 .book table tr:last-child td,.book table tr:last-child th{border-bottom:1px solid #000}
 .book table tr:first-child td,.book table tr:first-child th{border-top:1px solid #000}
 .book td:last-child,.book th:last-child{border-right:1px solid #000}
-.book .bk-fee .mini div:last-child{border-bottom:0}
+.book .bk-fee .bkmini div:last-child{border-bottom:0}
 .bk-top{grid-template-columns:1fr auto 1fr!important}
 .bk-r{justify-items:end!important}
 .bk-t{text-align:center!important}
@@ -1337,7 +1337,7 @@ function bookHTML(s,y){
   '<div class="bk-t"><h3>'+esc(st.org)+'</h3><h4>বেতন আদায় বহি</h4></div>'+
   '<div class="bk-r bkr2"><div class="bk-rc"><div class="bk-dash">ভর্তির তারিখ- '+fmtDate(s.admDate)+'</div><div class="bk-box">আইডি নং - '+esc(bn(s.idNo||''))+'</div></div><div class="bk-ph">'+(s.photo?'<img src="'+s.photo+'" alt="">':'<span>স্ট্যাম্প<br>সাইজ ছবি</span>')+'</div></div></div>'+
   '<table class="bk-info"><tr><th>শিক্ষার্থীর নাম</th><td>'+esc(s.name)+'</td><th>জন্ম তারিখ</th><td>'+fmtDate(s.dob)+'</td></tr><tr><th>পিতার নাম</th><td>'+esc(s.father||'')+'</td><th>মোবাইল নং</th><td>'+esc(bn(s.mobile||''))+'</td></tr><tr><th>ঠিকানা</th><td>'+esc(s.address||'')+'</td><th>মোবাইল নং</th><td>'+esc(bn(s.mobile2||''))+'</td></tr></table>'+
-  '<table class="bk-fee"><tr><th>ধার্যকৃত টাকা</th><td class="v">'+(num(s.fee)?bn(num(s.fee)):'')+'</td><td class="ty">'+chk('আবাসিক')+' &nbsp;'+chk('অনাবাসিক')+' &nbsp;'+chk('ডে-কেয়ার')+'</td><th>ভর্তি ফি/<br>সেশন ফি</th><td class="v">'+nf(sumItem(s.id,'ভর্তি ফি/সেশন ফি'))+'</td><td class="mini"><div><i>ড্রেস-</i>'+nf(sumItem(s.id,'ড্রেস'))+'</div><div><i>আইডি-</i>'+nf(sumItem(s.id,'আইডি কার্ড'))+'</div><div><i>টুপি-</i>'+nf(sumItem(s.id,'টুপি'))+'</div><div><i>টি-শার্ট</i>'+nf(sumItem(s.id,'টি-শার্ট'))+'</div><div><i>সেশন '+bn(y)+'-</i>'+nf(sessPaid(s.id,y))+'</div></td></tr></table>'+
+  '<table class="bk-fee"><tr><th>ধার্যকৃত টাকা</th><td class="v">'+(num(s.fee)?bn(num(s.fee)):'')+'</td><td class="ty">'+chk('আবাসিক')+' &nbsp;'+chk('অনাবাসিক')+' &nbsp;'+chk('ডে-কেয়ার')+'</td><th>ভর্তি ফি/<br>সেশন ফি</th><td class="v">'+nf(sumItem(s.id,'ভর্তি ফি/সেশন ফি'))+'</td><td class="bkmini"><div><i>ড্রেস-</i>'+nf(sumItem(s.id,'ড্রেস'))+'</div><div><i>আইডি-</i>'+nf(sumItem(s.id,'আইডি কার্ড'))+'</div><div><i>টুপি-</i>'+nf(sumItem(s.id,'টুপি'))+'</div><div><i>টি-শার্ট</i>'+nf(sumItem(s.id,'টি-শার্ট'))+'</div></td></tr></table>'+
   '<div class="bk-scroll"><table class="bk-main"><thead><tr><th>মাসের নাম</th><th>বেতন</th><th>খোরাকী</th><th>কোচিং ফি</th><th>পরীক্ষার ফি</th><th class="bl">মোট টাকা</th><th class="bl">পরিশোধ</th><th>রশিদ নং</th><th>উদ্বৃত্ত</th><th>বাকী</th><th>স্বাক্ষর</th></tr></thead><tbody>'+body+'</tbody></table></div></div></div>';
 }
 function fitBook(){
