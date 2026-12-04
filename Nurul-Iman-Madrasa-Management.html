@@ -740,6 +740,12 @@ h1::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:5px;
 @media(max-width:640px){.drs,.lgrid{grid-template-columns:1fr}}
 .modal .box.prof{overflow-x:hidden;max-width:100%}.pf,.pfbk,.pfbk>*{min-width:0;max-width:100%}.pfbk{overflow:hidden}.pfbk .bk-fit{overflow:hidden}
 @media(max-width:640px){[data-route="list"] .mini{grid-template-columns:repeat(3,1fr)}}
+
+.vl{display:grid;grid-template-columns:1fr 96px 30px;gap:5px;margin-bottom:7px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.vl .vl-n{grid-column:1/-1}.vl-x{border:1px solid var(--line);background:transparent;border-radius:8px;color:#c0362d;font-size:18px;line-height:1;cursor:pointer}.vl-x:disabled{opacity:.35;cursor:default}
+.vtot{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:#fbefdc;color:#8a4a0c}.vtot b{font-size:18px}
+.vl-tb{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}.vl-tb th,.vl-tb td{border-bottom:1px solid #d9d9d9;padding:3px 6px;text-align:left}.vl-tb .n{text-align:right;white-space:nowrap}.vl-tb small{color:#666}
+[data-route="voucher"] #view .vl select,[data-route="voucher"] #view .vl input{height:30px}
 </style>
 
 <header class="top">
@@ -902,7 +908,8 @@ function incomeByCategory(rs){
   if(sur)m['অগ্রিম/উদ্বৃত্ত জমা']=sur;
   return m;
 }
-function expenseByHead(vs){var m={};vs.forEach(function(v){var key=v.group+' — '+v.head;m[key]=(m[key]||0)+v.amount});return m}
+function vLines(v){return (v.lines&&v.lines.length)?v.lines:[{head:v.head,amount:v.amount,note:v.note}]}
+function expenseByHead(vs){var m={};vs.forEach(function(v){vLines(v).forEach(function(l){var key=v.group+' — '+l.head;m[key]=(m[key]||0)+num(l.amount)})});return m}
 function monthKeys(){
   var set={};set[curKey()]=1;
   S.receipts.concat(S.vouchers).forEach(function(x){set[x.date.slice(0,7)]=1});
@@ -994,11 +1001,11 @@ function voucherSlip(v){
   return '<div class="slip vc"><div class="sh"><img class="sl" src="'+curLogo()+'" alt="লোগো"><div class="st"><h3>'+esc(st.org)+'</h3><div class="ad">'+esc(st.address)+'</div></div></div>'+
   '<div class="rib"><span>খরচের ভাউচার</span></div>'+
   '<div class="meta"><div><i>ভাউচার নং</i><b>'+esc(bn(v.no))+'</b></div><div><i>তারিখ</i><b>'+fmtDate(v.date)+'</b></div><div><i>খাত</i><b>'+esc(v.group)+'</b></div></div>'+
-  '<div class="info"><div><i>খরচের খাত</i><b>'+esc(v.head||'—')+'</b></div><div class="w2"><i>বিবরণ</i><b>'+esc(v.note||'—')+'</b></div></div>'+
+  (vLines(v).length>1?'<table class="vl-tb"><thead><tr><th>খরচের খাত</th><th class="n">টাকা</th></tr></thead><tbody>'+vLines(v).map(function(l){return '<tr><td>'+esc(l.head)+(l.note?'<small> — '+esc(l.note)+'</small>':'')+'</td><td class="n">'+money(num(l.amount))+'</td></tr>'}).join('')+'</tbody></table>'+(v.note?'<div class="info"><div class="w2"><i>বিবরণ</i><b>'+esc(v.note)+'</b></div></div>':''):'<div class="info"><div><i>খরচের খাত</i><b>'+esc(v.head||'—')+'</b></div><div class="w2"><i>বিবরণ</i><b>'+esc(v.note||(vLines(v)[0]&&vLines(v)[0].note)||'—')+'</b></div></div>')+
   '<div class="tt2 one"><div><i>মোট টাকা</i><b>'+money(v.amount)+'</b></div></div>'+
   '<div class="sg one"><span>'+sigImg(v.by)+'অনুমোদনকারী</span></div></div>';
 }
-function voucherText(v){return [S.settings.org,'খরচের ভাউচার','ভাউচার নং: '+bn(v.no),'তারিখ: '+fmtDate(v.date),'খাত: '+v.group+' — '+v.head,'প্রাপক: '+(v.payee||'-'),'বিবরণ: '+(v.note||'-'),'টাকা: '+money(v.amount)].join('\n')}
+function voucherText(v){return [S.settings.org,'খরচের ভাউচার','ভাউচার নং: '+bn(v.no),'তারিখ: '+fmtDate(v.date),'খাত: '+v.group].concat(vLines(v).map(function(l){return '• '+l.head+(l.note?' ('+l.note+')':'')+': '+money(num(l.amount))})).concat(v.note?['বিবরণ: '+v.note]:[]).concat(['মোট টাকা: '+money(v.amount)]).join('\n')}
 function showRecord(kind,id){
   var rec=(kind==='r'?S.receipts:S.vouchers).find(function(x){return x.id===id});if(!rec)return;
   openModal((kind==='r'?receiptSlip(rec):voucherSlip(rec))+'<div class="row" style="margin-top:12px"><button class="btn" data-act="copymsg" data-k="'+kind+'" data-id="'+id+'">বার্তা কপি</button><button class="btn ghost" data-act="mclose">বন্ধ করুন</button></div>');
@@ -1190,31 +1197,42 @@ VIEW.receipt_after=function(){
 };
 
 /* voucher */
-function newVD(){return {date:todayISO(),group:'সাধারণ',head:'',amount:'',payee:'',note:'',by:(S.settings.collectors||[])[0]||'',no:''}}
-function vdRecord(d){return {id:'',no:d.no||nextNo(S.vouchers),date:d.date,group:d.group,head:d.head,amount:num(d.amount),payee:d.payee,note:d.note,by:d.by}}
+function newVD(){return {date:todayISO(),group:'সাধারণ',lines:[{head:'',amount:'',note:''}],note:'',by:(S.settings.collectors||[])[0]||'',no:''}}
+function vdTotal(d){return sum(d.lines,function(l){return num(l.amount)})}
+function vdRecord(d){
+  var ls=d.lines.filter(function(l){return num(l.amount)>0&&l.head}).map(function(l){return {head:l.head,amount:num(l.amount),note:(l.note||'').trim()}});
+  var hs=ls.map(function(l){return l.head}),head=hs.length<=2?hs.join(', '):hs.slice(0,2).join(', ')+' +'+bn(hs.length-2)+' টি';
+  return {id:'',no:d.no||nextNo(S.vouchers),date:d.date,group:d.group,head:head,lines:ls,amount:sum(ls,function(l){return l.amount}),note:d.note,by:d.by}
+}
 VIEW.voucher=function(){
   if(!ui.vd)ui.vd=newVD();var d=ui.vd,st=S.settings,heads=d.group==='বোর্ডিং'?st.boarding:st.general;
-  if(heads.indexOf(d.head)<0)d.head=heads[0]||'';
-  return '<h1>খরচের ভাউচার</h1>'+
+  if(!d.lines||!d.lines.length)d.lines=[{head:'',amount:'',note:''}];
+  d.lines.forEach(function(l){if(heads.indexOf(l.head)<0)l.head=heads[0]||''});
+  var lines=d.lines.map(function(l,i){return '<div class="vl"><select data-li="'+i+'" data-lf="head" aria-label="খাত">'+opts(heads,l.head)+'</select><input inputmode="numeric" data-li="'+i+'" data-lf="amount" value="'+esc(l.amount)+'" placeholder="টাকা" aria-label="টাকা"><button type="button" class="vl-x" data-lx="'+i+'" aria-label="বাদ দিন"'+(d.lines.length<2?' disabled':'')+'>×</button><input class="vl-n" data-li="'+i+'" data-lf="note" value="'+esc(l.note||'')+'" placeholder="বিবরণ (ঐচ্ছিক)" aria-label="বিবরণ"></div>'}).join('');
+  return '<h1>খরচের ভাউচার <span class="cnt2">একদিনের একটি</span></h1>'+
   '<div class="split"><div class="panel"><div class="f">'+
-  '<div class="full"><label>খরচের খাত</label><div class="seg" id="vgrp"><button type="button" data-g="সাধারণ" class="'+(d.group==='সাধারণ'?'on':'')+'">সাধারণ</button><button type="button" data-g="বোর্ডিং" class="'+(d.group==='বোর্ডিং'?'on':'')+'">বোর্ডিং</button></div></div>'+
-  '<div class="full"><label for="vhead">খাতের নাম</label><select id="vhead" data-f="head">'+opts(heads,d.head)+'</select></div>'+
+  '<div class="full"><label>খরচের ধরন</label><div class="seg" id="vgrp"><button type="button" data-g="সাধারণ" class="'+(d.group==='সাধারণ'?'on':'')+'">সাধারণ</button><button type="button" data-g="বোর্ডিং" class="'+(d.group==='বোর্ডিং'?'on':'')+'">বোর্ডিং</button></div></div>'+
   '<div><label for="vdate">তারিখ</label><input type="date" id="vdate" data-f="date" value="'+d.date+'"></div>'+
-  '<div><label for="vamt">টাকার পরিমাণ</label><input inputmode="numeric" id="vamt" data-f="amount" value="'+esc(d.amount)+'" placeholder="০"></div>'+
   '<div><label for="vno">ভাউচার নং</label><input id="vno" data-f="no" value="'+esc(d.no)+'" placeholder="স্বয়ংক্রিয়: '+esc(bn(nextNo(S.vouchers)))+'"></div>'+
-  '<div class="full"><label for="vnote">বিবরণ</label><input id="vnote" data-f="note" value="'+esc(d.note)+'"></div>'+
-  '<div><label for="vby">অনুমোদনকারী</label><input id="vby" data-f="by" value="'+esc(d.by)+'"></div></div>'+
+  '<div class="full"><label>আজকের খরচ (খাত ও টাকা)</label><div id="vlines">'+lines+'</div><div class="row" style="margin-top:6px"><button type="button" class="btn sm ghost" id="vadd">+ আরেকটি খাত</button><button type="button" class="btn sm ghost" id="vall">সব খাত যোগ করুন</button></div></div>'+
+  '<div class="full"><div class="vtot"><span>মোট খরচ</span><b id="vtot">'+money(vdTotal(d))+'</b></div></div>'+
+  '<div class="full"><label for="vnote">সাধারণ বিবরণ (ঐচ্ছিক)</label><input id="vnote" data-f="note" value="'+esc(d.note)+'"></div>'+
+  '<div class="full"><label for="vby">অনুমোদনকারী</label><input id="vby" data-f="by" value="'+esc(d.by)+'"></div></div>'+
   '<div class="row" style="margin-top:16px"><button class="btn" id="vsave">ভাউচার সংরক্ষণ করুন</button><button class="btn ghost" id="vclear">নতুন করে শুরু</button></div></div>'+
   '<div style="position:sticky;top:120px"><h2>ভাউচারের প্রিভিউ</h2><div id="vprev">'+voucherSlip(vdRecord(d))+'</div></div></div>';
 };
 VIEW.voucher_after=function(){
-  var d=ui.vd;
-  function upd(){$('#vprev').innerHTML=voucherSlip(vdRecord(d))}
+  var d=ui.vd,heads=function(){return d.group==='বোর্ডিং'?S.settings.boarding:S.settings.general};
+  function upd(){$('#vprev').innerHTML=voucherSlip(vdRecord(d));$('#vtot').textContent=money(vdTotal(d))}
   document.querySelectorAll('#view [data-f]').forEach(function(el){el.addEventListener('input',function(){d[el.dataset.f]=el.value;upd()})});
-  document.querySelectorAll('#vgrp button').forEach(function(b){b.onclick=function(){d.group=b.dataset.g;d.head='';render()}});
+  document.querySelectorAll('#vlines [data-li]').forEach(function(el){var ev=el.tagName==='SELECT'?'change':'input';el.addEventListener(ev,function(){d.lines[+el.dataset.li][el.dataset.lf]=el.value;upd()})});
+  document.querySelectorAll('[data-lx]').forEach(function(b){b.onclick=function(){d.lines.splice(+b.dataset.lx,1);render()}});
+  $('#vadd').onclick=function(){var used=d.lines.map(function(l){return l.head}),nx=heads().filter(function(h){return used.indexOf(h)<0})[0]||heads()[0]||'';d.lines.push({head:nx,amount:'',note:''});render()};
+  $('#vall').onclick=function(){var used=d.lines.map(function(l){return l.head});d.lines=d.lines.filter(function(l){return num(l.amount)>0||d.lines.length===1&&false});heads().forEach(function(h){if(!d.lines.some(function(l){return l.head===h}))d.lines.push({head:h,amount:'',note:''})});render()};
+  document.querySelectorAll('#vgrp button').forEach(function(b){b.onclick=function(){d.group=b.dataset.g;d.lines=[{head:'',amount:'',note:''}];render()}});
   $('#vclear').onclick=function(){ui.vd=null;render()};
   $('#vsave').onclick=function(){
-    var rec=vdRecord(d);if(!rec.head){toast('খরচের খাত নির্বাচন করুন');return}if(rec.amount<=0){toast('টাকার পরিমাণ লিখুন');return}
+    var rec=vdRecord(d);if(!rec.lines.length||rec.amount<=0){toast('কমপক্ষে একটি খাতের টাকা লিখুন');return}
     if(S.vouchers.some(function(x){return String(x.no)===String(rec.no)})){toast('এই ভাউচার নং আগেই ব্যবহার হয়েছে');return}
     rec.id=uid();rec.created=Date.now();S.vouchers.push(rec);save();
     var keep={date:d.date,group:d.group,by:d.by};ui.vd=newVD();Object.assign(ui.vd,keep);render();showRecord('v',rec.id);
@@ -1405,7 +1423,7 @@ function monthlyCSV(k){
   row(['আয়ের রশিদ']);row(['তারিখ','বই নং','রশিদ নং','শিক্ষার্থী','আইডি','মোট','পরিশোধ','উদ্বৃত্ত','বাকী']);
   d.rs.forEach(function(r){row([r.date,r.bookNo,r.no,r.name,r.idNo,r.total,r.paid,r.surplus,r.due])});row([]);
   row(['খরচের ভাউচার']);row(['তারিখ','ভাউচার নং','খাত','বিবরণ','টাকা']);
-  d.vs.forEach(function(v){row([v.date,v.no,v.group+' — '+v.head,v.note,v.amount])});
+  d.vs.forEach(function(v){vLines(v).forEach(function(l){row([v.date,v.no,v.group+' — '+l.head,l.note||v.note||'',l.amount])})});
   return '﻿'+L.join('\r\n');
 }
 function monthlyHTML(k){
@@ -1613,7 +1631,7 @@ VIEW.report_after=function(){$('#rm').onchange=function(e){ui.reportMonth=e.targ
 var ADM=[['info','প্রতিষ্ঠান'],['collectors','আদায়কারী'],['general','সাধারণ খাত'],['boarding','বোর্ডিং খাত'],['feeTypes','রশিদের বাবত'],['classes','শ্রেণী'],['backup','ব্যাকআপ']];
 var ADM_TITLE={collectors:'আদায়কারীর তালিকা',general:'সাধারণ খরচের খাত',boarding:'বোর্ডিং খরচের খাত',feeTypes:'রশিদের বাবত',classes:'শ্রেণীর তালিকা'};
 function renameItem(tab,o,n){
-  if(tab==='general'||tab==='boarding'){var g=tab==='general'?'সাধারণ':'বোর্ডিং';S.vouchers.forEach(function(v){if(v.group===g&&v.head===o)v.head=n})}
+  if(tab==='general'||tab==='boarding'){var g=tab==='general'?'সাধারণ':'বোর্ডিং';S.vouchers.forEach(function(v){if(v.group===g){if(v.head===o)v.head=n;(v.lines||[]).forEach(function(l){if(l.head===o)l.head=n})}})}
   else if(tab==='feeTypes'){S.receipts.forEach(function(r){if(r.items&&Object.prototype.hasOwnProperty.call(r.items,o)){r.items[n]=r.items[o];delete r.items[o]}})}
   else if(tab==='classes'){S.students.forEach(function(s){if(s.cls===o)s.cls=n});S.receipts.forEach(function(r){if(r.cls===o)r.cls=n})}
   else if(tab==='collectors'){S.receipts.forEach(function(r){if(r.collector===o)r.collector=n});S.vouchers.forEach(function(v){if(v.by===o)v.by=n});var sg=S.settings.signatures;if(sg&&sg[o]){sg[n]=sg[o];delete sg[o]}}
