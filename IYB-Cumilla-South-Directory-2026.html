@@ -530,6 +530,45 @@ body.gate .menubar{display:none}
 .adout{flex:none;min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.4);border-radius:11px;background:rgba(255,255,255,.12);color:#fff;font-weight:700}
 .pwform{display:flex;flex-direction:column;gap:8px}.pwform input{min-height:42px;width:100%;box-sizing:border-box}.pwform h3{margin:0}
 .t7{--c:#c47a1f}
+
+/* v32 compact */
+.ptag{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}.ptag .type{padding:1px 9px}.ptag .rankone{align-self:auto;padding:0 10px}.ptag .ranks{flex:1 1 150px;min-width:0}.ptag .ranks button{min-height:24px;font-size:.76rem}
+.menubar .bar{padding-block:3px}
+body.home .menubar #menubtn,#menubtn{min-height:36px;padding:0 6px;gap:8px;border-radius:12px;font-size:.94rem;box-shadow:0 2px 8px rgba(8,60,42,.1)}
+.burger{width:26px;height:26px;gap:3px;border-radius:9px}.burger i{width:13px}.burger i:nth-child(2){width:9px}
+#menubtn b{padding:1px 10px;font-size:.76rem}
+.menubar #menu,body.home .menubar #menu{gap:4px;padding:5px;border-radius:13px}
+.menubar #menu a,.menubar #menu a:last-child{gap:3px;padding:5px 2px;border-radius:10px;font-size:.74rem}
+.menubar #menu a svg{width:15px;height:15px;padding:5px;border-radius:9px}
+.menubar #menu a:nth-child(7){padding-block:3px}
+.folds{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.fwrap{padding:4px;border-radius:13px}
+.fold{min-height:70px;margin-top:9px;gap:2px;padding:7px 8px}.fold::before{height:9px}
+.fold strong{font-size:.95rem}.fold em{font-size:.66rem}.fold .chips{padding-top:3px}.fold .chips small{font-size:.64rem;padding:0 6px}
+.wards .fold{min-height:56px;padding:5px 6px}
+
+/* v33 */
+.ptop{flex-wrap:wrap;row-gap:2px}.ptop .pname{flex:0 1 auto;min-width:0}
+.type.tiny{padding:0 7px;font-size:.66rem;font-weight:700;line-height:1.5;white-space:nowrap}
+.pinfo a.call{display:inline-flex;align-items:center;gap:4px;color:#0b5d3f;text-decoration:none;font-weight:700;white-space:nowrap}
+.call .ph{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#14856a;color:#fff;font-size:.72rem;line-height:1}
+dd a.call{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:20px;background:#e1f3e8;color:#0b5d3f;text-decoration:none;font-weight:700}
+
+/* v34 */
+.ptop{flex-wrap:nowrap}.ptop .pname{flex:1 1 0;min-width:0}.ptop .type.tiny{margin-left:auto;align-self:flex-start;max-width:46%;white-space:normal;text-align:center;line-height:1.35;padding:1px 8px}
+
+/* v35 */
+.ptop .pside{margin-left:auto;align-self:flex-start;display:flex;flex-direction:column;align-items:stretch;gap:3px;flex:0 0 auto;max-width:56%;min-width:0}
+.pside .type.tiny{margin:0;max-width:none;text-align:center}
+.pside .rankone{align-self:stretch;text-align:center;padding:0 8px;font-size:.74rem}
+.pside .ranks button{min-height:22px;padding:0 6px;font-size:.7rem}
+
+/* v36 */
+.ptop .pnm{flex:1 1 0;min-width:0;display:flex;flex-direction:column}.ptop .pnm .pname{flex:none}.pnm .psub{margin:1px 0 0;font-size:.8rem;line-height:1.3}
+.paddr{padding:3px 8px;border-radius:9px;background:var(--soft);display:flex;align-items:baseline;gap:8px;min-width:0}.paddr small{flex:none;color:var(--mute)}.paddr b{font-weight:600;overflow-wrap:anywhere}
+
+/* v37 */
+.paddr{padding:2px 8px}.paddr small{font-size:.66rem}.paddr b{font-size:.78rem;font-weight:600}
 </style>
 <header><div class="bar"><div class="frame">
 <div id="logo" hidden></div>
@@ -694,18 +733,20 @@ function rankButtons(p){
   return h('div',{class:'ranks',role:'group','aria-label':p.name+' এর মান'},RANKS.map(r=>h('button',{type:'button','aria-pressed':String(p.rank===r),
     onclick:async()=>{if(await write('people',{...people[p.id],rank:p.rank===r?'':r}))render()}},r)));
 }
+const callLink=v=>{const n=String(v||'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[^\d+]/g,'');
+  return n.length>=6?h('a',{class:'call',href:'tel:'+n,'aria-label':'কল করুন '+v},h('span',{class:'ph'},'☎'),v):(v||'—')};
 function peopleList(list,showArea,plain){
   return h('div',{class:'people'},list.map((p,i)=>{
     const made=recruits(p.id).length+ +(p.prior||0),leader=p.role==='leader';
     const where=p.unit&&p.unit!=='root'&&unit(p.unit)?(showArea?path(p.unit).slice(1).map(label).join(' › '):label(unit(p.unit))):(p.village||(p.geo&&p.geo.a)||'জেলা পর্যায়');
     const duty=p.unit==='root'&&unit(p.duty)?'দায়িত্ব: '+label(unit(p.duty)):'';
     return h('article',{class:'pcard '+p.role},
-      h('div',{class:'ptop'},h('span',{class:'serial'},num(i+1)),isImg(p.photo)?avatar(p):null,h('a',{class:'pname',href:'#p-'+p.id},p.name),leader?h('span',{class:'type'},typeLabel(p)):null),
-      h('div',{class:'psub'},[p.post,duty,where].filter(Boolean).join(' · ')),
-      plain||p.unit==='root'?h('div',{class:'rankone'+(p.rank?'':' none')},p.rank||'মান বাছা হয়নি'):rankButtons(p),
-      h('div',{class:'pinfo'},h('div',{},h('small',{},'মোবাইল'),h('b',{},p.phone||'—')),h('div',{},h('small',{},'রক্তের গ্রুপ'),h('b',{},p.blood||'—')),h('div',{class:'made'},h('small',{},'সদস্য করেছেন'),h('b',{},bn(made)+' জন'))),
+      h('div',{class:'ptop'},h('span',{class:'serial'},num(i+1)),isImg(p.photo)?avatar(p):null,h('div',{class:'pnm'},h('a',{class:'pname',href:'#p-'+p.id},p.name),[p.post,duty].filter(Boolean).length?h('div',{class:'psub'},[p.post,duty].filter(Boolean).join(' · ')):null),
+        h('div',{class:'pside'},leader?h('span',{class:'type tiny'},typeLabel(p)):null,
+          plain||p.unit==='root'?h('span',{class:'rankone'+(p.rank?'':' none')},p.rank||'মান বাছা হয়নি'):rankButtons(p))),
+      h('div',{class:'pinfo'},h('div',{},h('small',{},'মোবাইল'),h('b',{},callLink(p.phone))),h('div',{},h('small',{},'রক্তের গ্রুপ'),h('b',{},p.blood||'—')),h('div',{class:'made'},h('small',{},'সদস্য করেছেন'),h('b',{},bn(made)+' জন'))),
+      h('div',{class:'paddr'},h('small',{},'ঠিকানা'),h('b',{},where)),
       h('div',{class:'pacts'},h('button',{class:'a-edit',onclick:()=>openProfile(p.id,{...p})},'সম্পাদনা'),
-        h('button',{class:'a-add',onclick:()=>openProfile(p.id,addByLeader(p.id))},'সদস্য করুন'),
         confirmBtn('c'+p.id,'মুছুন',async()=>{if(await remove('people',p.id)){say('মোছা হয়েছে',p.id);render()}})));
   }));
 }
@@ -1002,12 +1043,17 @@ function reportHtml(scope){
   const nums=t=>[t.all,t.l,t.কর্মী,t.সদস্য,t.মোবাল্লিগ,t.none].map(v=>E('td',{},bd(v)));
   const people_t=list=>E('table',{class:'m'},th('ক্র.','নাম','পদবি / দায়িত্ব','মান','মোবাইল','গ্রাম / ঠিকানা'),E('tbody',{},list.map((p,i)=>E('tr',{},
     E('td',{},bd(i+1)),E('td',{class:'l'},E('b',{},p.name)),E('td',{class:'l'},[p.post,p.role==='leader'?typeLabel(p):''].filter(Boolean).join(' · ')),E('td',{},p.rank||'—'),E('td',{},p.phone||'—'),E('td',{class:'l'},p.village||'—')))));
-  const body=E('div',{});
-  body.append(E('div',{class:'cover'},E('h1',{},root().org||ORG),E('div',{class:'sub'},root().sub||SUB),E('h2',{},scope==='all'?'উপজেলা / পৌরসভাভিত্তিক সদস্য তালিকা':label(branches[0])+' — সদস্য তালিকা'),E('div',{class:'date'},'তারিখ: '+new Date().toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'}))));
+  const body=E('div',{});let tail=null;
+  const logo=typeof root().logo==='string'&&root().logo.startsWith('data:image/')?E('img',{src:root().logo,alt:''}):null;
+  body.append(E('div',{class:'cover'},logo,E('div',{class:'t'},E('h1',{},root().org||ORG),E('div',{class:'sub'},root().sub||SUB))),
+    E('div',{class:'title'},E('h2',{},scope==='all'?'উপজেলা / পৌরসভাভিত্তিক সদস্য তালিকা':label(branches[0])+' — সদস্য তালিকা'),E('div',{class:'date'},'তারিখ: '+new Date().toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'}))));
+  const cards=t=>E('div',{class:'cards'},[['মোট জনশক্তি',t.all],['দায়িত্বশীল',t.l],['কর্মী',t.কর্মী],['সদস্য',t.সদস্য],['মোবাল্লিগ',t.মোবাল্লিগ]].map(([k,v])=>E('div',{},E('b',{},bd(v)),E('small',{},k))));
   if(scope==='all'){
     const rows=branches.map(b=>{const s=subtree(b.id);return{b,u:s.filter(id=>unit(id).type==='union').length,w:s.filter(id=>unit(id).type==='ward').length,t:tally(folderPeople(b.id))}});
-    const tot=tally([...new Set(branches.flatMap(b=>folderPeople(b.id)))]);
-    body.append(E('h3',{},'সারসংক্ষেপ'),E('table',{class:'s'},th('শাখা','ধরন','ইউনিয়ন','ওয়ার্ড','মোট জনশক্তি','দায়িত্বশীল','কর্মী','সদস্য','মোবাল্লিগ','মান নেই'),
+    const inBr=new Set(branches.flatMap(b=>folderPeople(b.id)).map(p=>p.id)),free=Object.values(people).filter(p=>p.unit==='root'&&!inBr.has(p.id));
+    const tot=tally([...new Set(branches.flatMap(b=>folderPeople(b.id))),...free]);
+    if(free.length)tail=free;
+    body.append(cards(tot),E('h3',{},'শাখাভিত্তিক সারসংক্ষেপ'),E('table',{class:'s'},th('শাখা','ধরন','ইউনিয়ন','ওয়ার্ড','মোট জনশক্তি','দায়িত্বশীল','কর্মী','সদস্য','মোবাল্লিগ','মান নেই'),
       E('tbody',{},rows.map((r,i)=>E('tr',{},E('td',{class:'l'},bd(i+1)+'. '+r.b.name),E('td',{},r.b.kind==='পৌরসভা'?'পৌরসভা':'উপজেলা'),E('td',{},bd(r.u)),E('td',{},bd(r.w)),...nums(r.t)))),
       E('tfoot',{},E('tr',{},E('td',{class:'l',colspan:'4'},'সর্বমোট (জেলা দায়িত্বশীলসহ)'),...nums(tot)))));
   }
@@ -1015,11 +1061,11 @@ function reportHtml(scope){
     const list=folderPeople(b.id),t=tally(list),sub=subtree(b.id).slice(1).map(unit);
     if(scope==='all'&&!list.length)return;
     const sec=E('section',{class:'br'},E('h2',{},(scope==='all'?bd(bi+1)+'. ':'')+label(b)),
-      E('div',{class:'chips'},[['ইউনিয়ন',sub.filter(u=>u.type==='union').length],['ওয়ার্ড',sub.filter(u=>u.type==='ward').length],['মোট জনশক্তি',t.all],['দায়িত্বশীল',t.l],['কর্মী',t.কর্মী],['সদস্য',t.সদস্য],['মোবাল্লিগ',t.মোবাল্লিগ]].map(([k,v])=>E('span',{},k+' ',E('b',{},bd(v))))));
+      E('div',{class:'chips'},[['ইউনিয়ন',sub.filter(u=>u.type==='union').length],['ওয়ার্ড',sub.filter(u=>u.type==='ward').length]].map(([k,v])=>E('span',{},k+' ',E('b',{},bd(v))))),cards(t));
     const unions=kids(b.id).filter(u=>u.type==='union');
     if(unions.length)sec.append(E('table',{class:'s'},th('ইউনিয়ন','ওয়ার্ড','মোট','দায়িত্বশীল','কর্মী','সদস্য','মোবাল্লিগ','মান নেই'),
       E('tbody',{},unions.map(u=>E('tr',{},E('td',{class:'l'},u.name),E('td',{},bd(subtree(u.id).filter(id=>unit(id).type==='ward').length)),...nums(tally(folderPeople(u.id))))))));
-    const part=(title,l)=>{if(l.length)sec.append(E('h4',{},title+' ('+bd(l.length)+' জন)'),people_t(l))};
+    const part=(title,l)=>{if(l.length)sec.append(E('h4',{},title,E('span',{},' — '+bd(l.length)+' জন')),people_t(l))};
     part(b.name+' '+(b.kind==='পৌরসভা'?'পৌরসভা':'উপজেলা')+' পর্যায়',direct(b.id));
     const wardsOf=id=>kids(id).filter(k=>k.type==='ward');
     wardsOf(b.id).forEach(w=>part(b.name+' পৌরসভা › '+w.name+' ওয়ার্ড',direct(w.id)));
@@ -1027,15 +1073,26 @@ function reportHtml(scope){
     if(!list.length)sec.append(E('p',{class:'none'},'এই শাখায় এখনো কোনো সদস্য যোগ করা হয়নি।'));
     body.append(sec);
   });
+  if(tail){const sec=E('section',{class:'br'},E('h2',{},'জেলা পর্যায়ের দায়িত্বশীল (শাখা নির্ধারিত নয়)'),E('div',{class:'chips'},E('span',{},'মোট ',E('b',{},bd(tail.length)))),people_t(tail.sort((a,b)=>a.c-b.c)));body.append(sec)}
   let fonts='';try{fonts=[...document.querySelectorAll('style')].map(x=>x.textContent).join('').match(/@font-face\{[^}]*\}/g).join('')}catch(e){}
-  const css=fonts+`@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:Bornomala,'Noto Sans Bengali',sans-serif;color:#111;margin:0;padding:14px;font-size:12px;line-height:1.5;background:#fff}
-  .bar{position:sticky;top:0;background:#0c4a3b;color:#fff;padding:10px 14px;margin:-14px -14px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}.bar button{font:inherit;font-weight:700;padding:8px 16px;border:0;border-radius:9px;background:#f2c94c;color:#3a2b00}
-  .cover{text-align:center;border-bottom:3px solid #0f6b55;padding-bottom:8px;margin-bottom:10px}.cover h1{font-size:22px;margin:0;color:#0c4a3b}.cover .sub{font-weight:700}.cover h2{font-size:16px;margin:6px 0 0}.cover .date{font-size:11px;color:#555}
-  h2{font-size:16px;color:#0c4a3b;margin:0 0 4px}h3{font-size:14px;margin:12px 0 4px}h4{font-size:13px;margin:12px 0 4px;color:#0f6b55;break-after:avoid}
-  table{width:100%;border-collapse:collapse;margin:4px 0 8px;font-size:11.5px}th,td{border:1px solid #9bb;padding:3px 5px;text-align:center}td.l{text-align:left}th{background:#e1efe9}thead{display:table-header-group}tr{break-inside:avoid}tfoot td{font-weight:700;background:#f4f8f6}
-  .chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}.chips span{padding:1px 9px;border-radius:99px;background:#e1efe9}.br{break-before:page}.cover+.br{break-before:auto}.none{color:#666}
-  table.m td:nth-child(1){width:28px}@media print{.bar{display:none}body{padding:0}}`;
-  return'<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>সদস্য তালিকা</title><style>'+css+'<\/style></head><body><div class="bar"><span>প্রিন্ট বা PDF করতে ডানের বোতাম চাপুন</span><button onclick="window.print()">প্রিন্ট / PDF</button></div>'+body.innerHTML+'</body></html>';
+  const css=fonts+`@page{size:A4;margin:13mm 12mm 16mm;@bottom-center{content:counter(page) " / " counter(pages);font-family:Bornomala,sans-serif;font-size:9pt;color:#555}}
+  *{box-sizing:border-box}html{background:#cfd9d5}body{font-family:Bornomala,'Noto Sans Bengali',sans-serif;color:#14231e;margin:0;font-size:12px;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bar{position:sticky;top:0;z-index:5;background:#0c4a3b;color:#fff;padding:12px 18px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px}.bar button{font:inherit;font-weight:700;padding:9px 20px;border:0;border-radius:10px;background:#f2c94c;color:#3a2b00}
+  .sheet{width:210mm;max-width:100%;margin:14px auto;padding:12mm;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+  .cover{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,#0f7a52,#08432f);color:#fff;border-bottom:4px solid #f2c94c;margin-bottom:12px}
+  .cover img{width:64px;height:64px;object-fit:contain;border-radius:50%;background:#fff;padding:3px;flex:none}.cover .t{flex:1;text-align:center}.cover h1{font-size:23px;margin:0;line-height:1.3}.cover .sub{font-weight:700;opacity:.92}
+  .title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 0 10px;padding-bottom:6px;border-bottom:1px solid #b9cbc4}.title h2{margin:0;font-size:17px;color:#0c4a3b}.title .date{font-size:11px;color:#58706a}
+  h2{font-size:17px;color:#0c4a3b;margin:0 0 6px;padding-left:9px;border-left:5px solid #f2c94c}h3{font-size:14px;margin:12px 0 5px;color:#0c4a3b}h4{font-size:12.5px;margin:13px 0 5px;color:#fff;background:#0f6b55;padding:3px 9px;border-radius:7px;break-after:avoid}
+  h4 span{opacity:.85;font-weight:400}
+  .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:6px 0 10px}.cards div{padding:7px 4px;text-align:center;border-radius:11px;background:#e8f2ee;border-bottom:3px solid #0f6b55;line-height:1.25}.cards b{display:block;font-size:19px;color:#0c4a3b}.cards small{font-size:10.5px;color:#46605a}
+  .cards div:nth-child(2){border-color:#d99a1f}.cards div:nth-child(3){border-color:#3f7fc0}.cards div:nth-child(4){border-color:#8a55b8}.cards div:nth-child(5){border-color:#c4553f}
+  table{width:100%;border-collapse:collapse;margin:4px 0 9px;font-size:11.5px;border:1px solid #b9cbc4}th,td{border:1px solid #cfdcd6;padding:3.5px 6px;text-align:center}td.l{text-align:left}
+  th{background:#0f6b55;color:#fff;font-weight:700;border-color:#0f6b55}tbody tr:nth-child(even){background:#f3f8f6}thead{display:table-header-group}tr{break-inside:avoid}tfoot td{font-weight:700;background:#e1efe9;border-top:2px solid #0f6b55}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}.chips span{padding:2px 10px;border-radius:99px;background:#e8f2ee;border:1px solid #c5d9d1}.chips b{color:#0c4a3b}
+  .br{break-before:page}.cover+.title+.br,.cover+.br{break-before:auto}.none{color:#666}table.m td:nth-child(1){width:30px}table.m td:nth-child(4){white-space:nowrap}
+  .badge{display:inline-block;padding:0 7px;border-radius:99px;font-size:10.5px;background:#e8f2ee}
+  @media print{html{background:#fff}.bar{display:none}.sheet{margin:0;padding:0;box-shadow:none;width:auto}}`;
+  return'<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=794"><title>সদস্য তালিকা</title><style>'+css+'<\/style></head><body><div class="bar"><span>প্রিন্ট বা PDF করতে ডানের বোতাম চাপুন</span><button onclick="window.print()">প্রিন্ট / PDF</button></div><div class="sheet">'+body.innerHTML+'</div></body></html>';
 }
 let postsOpen=false,pwOpen=false,repOpen=false;
 function reportBox(){
@@ -1183,7 +1240,7 @@ function profile(p){
   const adding=editing&&editing.needArea&&editing.ref===p.id&&!people[editing.id]?personForm(editing):null;
   const made=recruits(p.id),ref=people[p.ref];
   const item=(t,v)=>h('div',{},h('dt',{},t),h('dd',{},v));
-  const rows=FIELDS.slice(1,-1).filter(([k])=>p[k]).map(([k,t])=>item(t,p[k]));
+  const rows=FIELDS.slice(1,-1).filter(([k])=>p[k]).map(([k,t])=>item(t,k==='phone'?callLink(p[k]):p[k]));
   return[
     h('div',{class:'crumbs'},path(p.unit).map(x=>[h('a',{href:'#u-'+x.id},label(x)),'›'])),
     h('div',{class:'box profile'},h('div',{class:'phead'},avatar(p,'big'),h('div',{},h('h2',{},p.name),h('div',{},[p.post,typeLabel(p),p.rank].filter(Boolean).join(' · ')),h('div',{class:'sub'},areaText(p.unit)))),
