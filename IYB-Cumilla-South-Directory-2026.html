@@ -520,6 +520,16 @@ body.home .menubar #menubtn,#menubtn{display:flex;align-items:center;gap:10px;mi
 #a-posts{width:100%;box-sizing:border-box}
 .fold{position:relative}.fold .sn{position:absolute;top:6px;right:7px;min-width:24px;padding:1px 7px;border-radius:99px;background:rgba(0,0,0,.14);font-size:.78rem;text-align:center;line-height:1.5}.fold:has(.sn) strong{padding-right:34px}.wards .fold .sn{font-size:.7rem}
 .logins .meter{display:block;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.logins .meter i{display:block;height:100%;background:var(--gold)}
+.t6{--c:#168a63}
+body.gate .menubar{display:none}
+.gtabs{width:100%;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:16px;background:var(--soft);max-width:420px;margin:6px auto 10px}
+.gtab{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--fg);font-weight:700;font-size:1rem}
+.gtab svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gtab[aria-pressed="true"]{background:linear-gradient(135deg,#0f7a52,#08432f);color:#fff;box-shadow:0 5px 12px rgba(8,67,47,.3)}
+.eye{flex:none;border:0;background:transparent;color:var(--accent);font-weight:700;padding:6px}
+.adout{flex:none;min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.4);border-radius:11px;background:rgba(255,255,255,.12);color:#fff;font-weight:700}
+.pwform{display:flex;flex-direction:column;gap:8px}.pwform input{min-height:42px;width:100%;box-sizing:border-box}.pwform h3{margin:0}
+.t7{--c:#c47a1f}
 </style>
 <header><div class="bar"><div class="frame">
 <div id="logo" hidden></div>
@@ -882,6 +892,27 @@ async function enter(id){setMe(id);remember(id);editing=null;render();scrollTo(0
   const p=people[id];if(p)await write('people',{...p,logins:(+p.logins||0)+1,lastLogin:Date.now()})}
 const norm=v=>String(v||'').normalize('NFC').replace(/[\s.।,ঃ:-]/g,'').toLowerCase();
 const me=()=>{const p=people[meId];return p&&p.unit==='root'?p:null};
+const hashPw=(str,seed=7)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;str='iyb|'+str;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+const PW0='wrace4px43';
+let adminOn=false,gateTab='leader';
+try{adminOn=localStorage.getItem('jela-admin')==='1'}catch(e){}
+function setAdmin(on){adminOn=on;try{on?localStorage.setItem('jela-admin','1'):localStorage.removeItem('jela-admin')}catch(e){}}
+function adminLogin(){
+  const pw=h('input',{id:'ad-pw',type:'password',autocomplete:'current-password',placeholder:'অ্যাডমিন পাসওয়ার্ড'});
+  const eye=h('button',{type:'button',class:'eye','aria-label':'পাসওয়ার্ড দেখুন',onclick:()=>{pw.type=pw.type==='password'?'text':'password'}},'দেখুন');
+  return h('form',{class:'login',onsubmit:ev=>{ev.preventDefault();
+      if(hashPw(pw.value)!==(root().pw||PW0))return say('পাসওয়ার্ড মিলছে না');
+      setAdmin(true);render();scrollTo(0,0)}},
+    h('div',{class:'lhead'},h('span',{class:'lbadge'},icon(ICON.admin)),h('h2',{},'অ্যাডমিন প্রবেশ'),h('p',{},'মূল অ্যাডমিনের জন্য পাসওয়ার্ড দিন')),
+    h('div',{class:'lbody'},h('label',{},h('span',{},'পাসওয়ার্ড'),h('span',{class:'lfield'},icon('M6 11V8a6 6 0 0112 0v3M5 11h14v10H5z'),pw,eye)),
+      h('button',{class:'lgo',type:'submit'},'অ্যাডমিন প্যানেল খুলুন  ›'),
+      h('div',{class:'lnote'},'পাসওয়ার্ড অ্যাডমিন প্যানেল থেকে বদলানো যায়।')));
+}
+function gateView(){
+  const tab=(k,t,ic)=>h('button',{type:'button',class:'gtab','aria-pressed':String(gateTab===k),onclick:()=>{gateTab=k;render()}},icon(ic),t);
+  return[h('div',{class:'gtabs',role:'group'},tab('leader','দায়িত্বশীল',ICON.me),tab('admin','অ্যাডমিন',ICON.admin)),gateTab==='admin'?adminLogin():loginView()];
+}
 function loginView(){
   const leaders=inUnit('root');
   const name=h('input',{id:'me-name',autocomplete:'off',placeholder:'নামের প্রথম অক্ষর লিখুন'}),post=h('input',{id:'me-post',list:'me-posts',autocomplete:'off',placeholder:'যেমন সভাপতি'});
@@ -960,18 +991,83 @@ function entriesBox(){
     h('button',{class:'swide',onclick:()=>$('reload').click()},'↻ নতুন এন্ট্রি দেখুন'));
 }
 const act=(t,note,ic,fn)=>h('button',{type:'button',class:'srow',onclick:fn},h('i',{class:'smark'},icon(ICON[ic])),h('span',{class:'stext'},h('strong',{},t),h('small',{},note)),h('span',{class:'go','aria-hidden':'true'},'›'));
-let postsOpen=false;
+const bd=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+function reportHtml(scope){
+  const branches=scope==='all'?kids('root'):[unit(scope)].filter(Boolean);
+  const E=(t,a,...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a||{}))e.setAttribute(k,v);e.append(...c.flat().filter(x=>x!=null));return e};
+  const tally=list=>({all:list.length,l:list.filter(p=>p.role==='leader').length,...Object.fromEntries(RANKS.map(r=>[r,list.filter(p=>p.rank===r).length])),none:list.filter(p=>!RANKS.includes(p.rank)).length});
+  const folderPeople=id=>{const set=new Set(subtree(id));return Object.values(people).filter(p=>set.has(p.unit)||p.unit==='root'&&(set.has(p.home)||set.has(p.duty)))};
+  const direct=id=>[...inUnit(id),...Object.values(people).filter(p=>p.unit==='root'&&(p.home===id||p.duty===id))].sort((a,b)=>(a.role==='leader'?0:1)-(b.role==='leader'?0:1)||a.c-b.c);
+  const th=(...t)=>E('thead',{},E('tr',{},t.map(x=>E('th',{},x))));
+  const nums=t=>[t.all,t.l,t.কর্মী,t.সদস্য,t.মোবাল্লিগ,t.none].map(v=>E('td',{},bd(v)));
+  const people_t=list=>E('table',{class:'m'},th('ক্র.','নাম','পদবি / দায়িত্ব','মান','মোবাইল','গ্রাম / ঠিকানা'),E('tbody',{},list.map((p,i)=>E('tr',{},
+    E('td',{},bd(i+1)),E('td',{class:'l'},E('b',{},p.name)),E('td',{class:'l'},[p.post,p.role==='leader'?typeLabel(p):''].filter(Boolean).join(' · ')),E('td',{},p.rank||'—'),E('td',{},p.phone||'—'),E('td',{class:'l'},p.village||'—')))));
+  const body=E('div',{});
+  body.append(E('div',{class:'cover'},E('h1',{},root().org||ORG),E('div',{class:'sub'},root().sub||SUB),E('h2',{},scope==='all'?'উপজেলা / পৌরসভাভিত্তিক সদস্য তালিকা':label(branches[0])+' — সদস্য তালিকা'),E('div',{class:'date'},'তারিখ: '+new Date().toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'}))));
+  if(scope==='all'){
+    const rows=branches.map(b=>{const s=subtree(b.id);return{b,u:s.filter(id=>unit(id).type==='union').length,w:s.filter(id=>unit(id).type==='ward').length,t:tally(folderPeople(b.id))}});
+    const tot=tally([...new Set(branches.flatMap(b=>folderPeople(b.id)))]);
+    body.append(E('h3',{},'সারসংক্ষেপ'),E('table',{class:'s'},th('শাখা','ধরন','ইউনিয়ন','ওয়ার্ড','মোট জনশক্তি','দায়িত্বশীল','কর্মী','সদস্য','মোবাল্লিগ','মান নেই'),
+      E('tbody',{},rows.map((r,i)=>E('tr',{},E('td',{class:'l'},bd(i+1)+'. '+r.b.name),E('td',{},r.b.kind==='পৌরসভা'?'পৌরসভা':'উপজেলা'),E('td',{},bd(r.u)),E('td',{},bd(r.w)),...nums(r.t)))),
+      E('tfoot',{},E('tr',{},E('td',{class:'l',colspan:'4'},'সর্বমোট (জেলা দায়িত্বশীলসহ)'),...nums(tot)))));
+  }
+  branches.forEach((b,bi)=>{
+    const list=folderPeople(b.id),t=tally(list),sub=subtree(b.id).slice(1).map(unit);
+    if(scope==='all'&&!list.length)return;
+    const sec=E('section',{class:'br'},E('h2',{},(scope==='all'?bd(bi+1)+'. ':'')+label(b)),
+      E('div',{class:'chips'},[['ইউনিয়ন',sub.filter(u=>u.type==='union').length],['ওয়ার্ড',sub.filter(u=>u.type==='ward').length],['মোট জনশক্তি',t.all],['দায়িত্বশীল',t.l],['কর্মী',t.কর্মী],['সদস্য',t.সদস্য],['মোবাল্লিগ',t.মোবাল্লিগ]].map(([k,v])=>E('span',{},k+' ',E('b',{},bd(v))))));
+    const unions=kids(b.id).filter(u=>u.type==='union');
+    if(unions.length)sec.append(E('table',{class:'s'},th('ইউনিয়ন','ওয়ার্ড','মোট','দায়িত্বশীল','কর্মী','সদস্য','মোবাল্লিগ','মান নেই'),
+      E('tbody',{},unions.map(u=>E('tr',{},E('td',{class:'l'},u.name),E('td',{},bd(subtree(u.id).filter(id=>unit(id).type==='ward').length)),...nums(tally(folderPeople(u.id))))))));
+    const part=(title,l)=>{if(l.length)sec.append(E('h4',{},title+' ('+bd(l.length)+' জন)'),people_t(l))};
+    part(b.name+' '+(b.kind==='পৌরসভা'?'পৌরসভা':'উপজেলা')+' পর্যায়',direct(b.id));
+    const wardsOf=id=>kids(id).filter(k=>k.type==='ward');
+    wardsOf(b.id).forEach(w=>part(b.name+' পৌরসভা › '+w.name+' ওয়ার্ড',direct(w.id)));
+    unions.forEach(u=>{part(u.name+' ইউনিয়ন পর্যায়',direct(u.id));wardsOf(u.id).forEach(w=>part(u.name+' ইউনিয়ন › '+w.name+' ওয়ার্ড',direct(w.id)))});
+    if(!list.length)sec.append(E('p',{class:'none'},'এই শাখায় এখনো কোনো সদস্য যোগ করা হয়নি।'));
+    body.append(sec);
+  });
+  let fonts='';try{fonts=[...document.querySelectorAll('style')].map(x=>x.textContent).join('').match(/@font-face\{[^}]*\}/g).join('')}catch(e){}
+  const css=fonts+`@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:Bornomala,'Noto Sans Bengali',sans-serif;color:#111;margin:0;padding:14px;font-size:12px;line-height:1.5;background:#fff}
+  .bar{position:sticky;top:0;background:#0c4a3b;color:#fff;padding:10px 14px;margin:-14px -14px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}.bar button{font:inherit;font-weight:700;padding:8px 16px;border:0;border-radius:9px;background:#f2c94c;color:#3a2b00}
+  .cover{text-align:center;border-bottom:3px solid #0f6b55;padding-bottom:8px;margin-bottom:10px}.cover h1{font-size:22px;margin:0;color:#0c4a3b}.cover .sub{font-weight:700}.cover h2{font-size:16px;margin:6px 0 0}.cover .date{font-size:11px;color:#555}
+  h2{font-size:16px;color:#0c4a3b;margin:0 0 4px}h3{font-size:14px;margin:12px 0 4px}h4{font-size:13px;margin:12px 0 4px;color:#0f6b55;break-after:avoid}
+  table{width:100%;border-collapse:collapse;margin:4px 0 8px;font-size:11.5px}th,td{border:1px solid #9bb;padding:3px 5px;text-align:center}td.l{text-align:left}th{background:#e1efe9}thead{display:table-header-group}tr{break-inside:avoid}tfoot td{font-weight:700;background:#f4f8f6}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}.chips span{padding:1px 9px;border-radius:99px;background:#e1efe9}.br{break-before:page}.cover+.br{break-before:auto}.none{color:#666}
+  table.m td:nth-child(1){width:28px}@media print{.bar{display:none}body{padding:0}}`;
+  return'<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>সদস্য তালিকা</title><style>'+css+'<\/style></head><body><div class="bar"><span>প্রিন্ট বা PDF করতে ডানের বোতাম চাপুন</span><button onclick="window.print()">প্রিন্ট / PDF</button></div>'+body.innerHTML+'</body></html>';
+}
+let postsOpen=false,pwOpen=false,repOpen=false;
+function reportBox(){
+  const sel=h('select',{id:'rep-scope','aria-label':'শাখা'},h('option',{value:'all'},'সব উপজেলা ও পৌরসভা (একসাথে)'),kids('root').map(b=>h('option',{value:b.id},label(b))));
+  return h('div',{class:'box pwform'},h('h3',{},'সদস্য তালিকা (প্রিন্ট / PDF)'),h('label',{},'কোনটির তালিকা',sel),
+    h('button',{class:'pri swide',id:'rep-go',onclick:()=>{const b=unit(sel.value);download(sel.value==='all'?'IYB-Member-List-All.html':'IYB-Member-List-'+(b?b.id:'x')+'.html',reportHtml(sel.value));say('ফাইল নামানো হচ্ছে। খুলে "প্রিন্ট / PDF" চাপুন')}},'রিপোর্ট ফাইল নামান'),
+    h('div',{class:'mute'},'ফাইলটি ব্রাউজারে খুলে "প্রিন্ট / PDF" বোতাম চাপলে ফোন বা কম্পিউটারে PDF হিসেবে সেভ হয়।'));
+}
+function pwForm(){
+  const cur=h('input',{id:'pw-old',type:'password',placeholder:'এখনকার পাসওয়ার্ড'}),n1=h('input',{id:'pw-new',type:'password',placeholder:'নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)'}),n2=h('input',{id:'pw-new2',type:'password',placeholder:'নতুন পাসওয়ার্ড আবার লিখুন'});
+  return h('form',{class:'box pwform',onsubmit:async ev=>{ev.preventDefault();
+    if(hashPw(cur.value)!==(root().pw||PW0))return say('এখনকার পাসওয়ার্ড মিলছে না');
+    if(n1.value.length<6)return say('নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে');
+    if(n1.value!==n2.value)return say('দুইবার একই পাসওয়ার্ড লিখুন');
+    if(await write('units',{c:Date.now(),...root(),pw:hashPw(n1.value)})){pwOpen=false;say('পাসওয়ার্ড বদলানো হয়েছে');render()}}},
+    h('h3',{},'পাসওয়ার্ড বদলান'),cur,n1,n2,h('button',{class:'pri swide',type:'submit'},'পাসওয়ার্ড সংরক্ষণ'));
+}
 function adminView(){
   const ps=Object.values(people),names=root().posts||[];
   const posts=h('textarea',{id:'a-posts',rows:6,'aria-label':'পদবির তালিকা',placeholder:'প্রতি লাইনে একটি পদবি লিখুন'},names.join('\n'));
   const tile=(cls,t,note,ic,fn,more)=>h('button',{type:'button',class:'tile '+cls,...more,onclick:fn},h('i',{},icon(ICON[ic])),h('strong',{},t),h('small',{},note));
   const file=restoreInput();
-  return[h('div',{class:'ahero'},h('div',{class:'atop'},h('span',{class:'lbadge'},icon(ICON.admin)),h('div',{},h('h2',{},'অ্যাডমিন প্যানেল'),h('small',{},'সব তথ্য ও সেটিংস এক জায়গায়'))),
+  return[h('div',{class:'ahero'},h('div',{class:'atop'},h('span',{class:'lbadge'},icon(ICON.admin)),h('div',{},h('h2',{},'অ্যাডমিন প্যানেল'),h('small',{},'সব তথ্য ও সেটিংস এক জায়গায়')),h('button',{id:'ad-out',class:'adout',onclick:()=>{setAdmin(false);render();scrollTo(0,0)}},'বের হন')),
       h('div',{class:'mestats'},[['মোট জনশক্তি',ps.length],['জেলা দায়িত্বশীল',inUnit('root').length],['লগইন করেছেন',inUnit('root').filter(p=>+p.logins>0).length]].map(([t,n])=>h('span',{},h('b',{},bn(n)),t)))),
     h('h3',{class:'fhead'},'সেটিংস'),
     h('div',{class:'tiles'},
       tile('t1','নাম ও লোগো','শিরোনাম ও ছবি বদলান','home',()=>{editing='brand';render();scrollTo(0,0)}),
+      tile('t7','সদস্য তালিকা PDF','উপজেলা / পৌরসভা অনুযায়ী','dash',()=>{repOpen=!repOpen;render()},{'aria-expanded':String(repOpen)}),
+      tile('t6','অ্যাডমিন পাসওয়ার্ড','পাসওয়ার্ড বদলান','admin',()=>{pwOpen=!pwOpen;render()},{'aria-expanded':String(pwOpen)}),
       tile('t2','পদবির তালিকা',bn(names.length)+'টি পদবি','district',()=>{postsOpen=!postsOpen;render()},{'aria-expanded':String(postsOpen)})),
+    repOpen?reportBox():null,
+    pwOpen?pwForm():null,
     postsOpen?h('div',{class:'box'},posts,h('button',{class:'pri swide',onclick:async()=>{const list=[...new Set(posts.value.split('\n').map(x=>x.trim()).filter(Boolean))].slice(0,100);
         if(await write('units',{c:Date.now(),...root(),posts:list})){postsOpen=false;say('পদবির তালিকা সংরক্ষণ হয়েছে');render()}}},'তালিকা সংরক্ষণ')):null,
     h('h3',{class:'fhead'},'ব্যাকআপ ও এক্সপোর্ট'),
@@ -1072,8 +1168,8 @@ const ICON={trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',me:'M12 1
   'u-root':'M3 7a1 1 0 011-1h5l2 2h9v11H3z',unions:'M3 21V10l9-6 9 6v11M9 21v-6h6v6',wards:'M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 12a2 2 0 100-4 2 2 0 000 4z',admin:'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5'};
 function icon(d){const ns='http://www.w3.org/2000/svg',v=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');v.setAttribute('viewBox','0 0 24 24');v.setAttribute('aria-hidden','true');p.setAttribute('d',d);v.append(p);return v}
 function openMenu(on){$('menu').hidden=!on;$('menubtn').setAttribute('aria-expanded',String(on))}
-function menu(active){openMenu(false);const now=MENU.find(m=>m[0]===active);$('here').textContent=now?now[1]:'';
-  $('menu').replaceChildren(...MENU.map(([to,t])=>h('a',{href:'#'+to,'aria-current':to===active?'page':null,onclick:()=>openMenu(false)},icon(ICON[to]),h('span',{},t))))}
+function menu(active,role){openMenu(false);const list=role==='leader'?MENU.filter(m=>m[0]==='me'):MENU;const now=MENU.find(m=>m[0]===active);$('here').textContent=now?now[1]:'';
+  $('menu').replaceChildren(...list.map(([to,t])=>h('a',{href:'#'+to,'aria-current':to===active?'page':null,onclick:()=>openMenu(false)},icon(ICON[to]),h('span',{},t))))}
 $('menubtn').onclick=()=>openMenu($('menu').hidden);
 const ORG='ইসলামী যুব আন্দোলন বাংলাদেশ',SUB='কুমিল্লা জেলা দক্ষিণ';
 function showBrand(){
@@ -1129,6 +1225,8 @@ function render(){
   const hash=location.hash.slice(1),q=$('q').value.trim().toLowerCase();
   showBrand();
   let active='',content;
+  const role=adminOn?'admin':me()?'leader':'';
+  document.body.classList.toggle('gate',!role);
   const p=hash.startsWith('p-')&&people[hash.slice(2)];
   if(q){const found=Object.values(people).filter(x=>(x.name+' '+(x.phone||'')).toLowerCase().includes(q));
     content=[h('h2',{},'খোঁজার ফলাফল ('+bn(found.length)+')'),h('div',{class:'box'},found.length?peopleList(found.slice(0,200),true):'কাউকে পাওয়া যায়নি।')]}
@@ -1140,9 +1238,11 @@ function render(){
   else if(hash==='trash'){active='trash';content=trashView()}
   else if(hash==='dash'){active='dash';content=dashboard()}
   else{active='home';content=homeView()}
-  if(editing==='brand')content=[brandForm(),...content];
-  document.body.classList.toggle('home',active==='home'&&!q);
-  menu(active);
+  if(!role){content=gateView();active=''}
+  else if(role==='leader'){content=meView();active='me'}
+  if(editing==='brand'&&role==='admin')content=[brandForm(),...content];
+  document.body.classList.toggle('home',active==='home'&&!q&&role==='admin');
+  menu(active,role);
   $('view').replaceChildren(...content.flat(Infinity).filter(Boolean));
 }
 let pendingLogo;
