@@ -12,13 +12,14 @@ const call=async(q,body)=>{const u=SYNC.url+(SYNC.url.includes('?')?'&':'?')+'k=
  const r=await fetch(u,body?{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'text/plain;charset=utf-8'}}:{});const j=await r.json();if(!j.ok)throw new Error(j.err||'err');return j};
 const lim=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
 let fl=null;const flush=()=>{if(!SYNC)return Promise.resolve();if(fl)return fl;
- return fl=(async()=>{try{while(Q.length){const b=Q.slice(0,25);await lim(call('',{ops:b}),20000);Q.splice(0,b.length);saveQ()}stat('সিঙ্ক চালু ✓')}
-  catch(e){stat('অফলাইন — জমা আছে '+Q.length+'টি',true)}finally{fl=null}})()};
+ const p=(async()=>{await Promise.resolve();try{while(Q.length){const b=Q.slice(0,25);await lim(call('',{ops:b}),20000);Q.splice(0,b.length);saveQ()}stat('সিঙ্ক চালু ✓')}
+  catch(e){stat('অফলাইন — জমা আছে '+Q.length+'টি',true)}})();
+ fl=p;p.then(()=>{if(fl===p)fl=null});return p};
 const push=o=>{if(!SYNC)return;Q=Q.filter(x=>!(x.col===o.col&&x.id===o.id));Q.push(o);saveQ();flush()};
 let last=0,pulling=null;const pull=()=>{if(!SYNC)return Promise.resolve();if(pulling)return pulling;if(Date.now()-last<3000)return Promise.resolve();
- return pulling=(async()=>{try{stat('সিঙ্ক হচ্ছে…');await flush();let seq=+localStorage.getItem(SK)||0;
-  const j=await lim(call('since='+seq),12000);
-  if(!j.docs.length&&seq===0){['units','people'].forEach(c=>Object.values(s[c]).forEach(d=>{Q.push({op:'set',col:c,id:d.id,doc:d})}));saveQ();await flush()}
+ return pulling=(async()=>{try{stat('সিঙ্ক হচ্ছে…');await flush();let seq=+localStorage.getItem(SK)||0,first=!localStorage.getItem('jela-seeded2');
+  const j=await lim(call('since='+(first?0:seq)),12000);
+  if(first){const have=new Set(j.docs.map(x=>x.col+'/'+x.id));['units','people'].forEach(c=>Object.values(s[c]).forEach(d=>{if(!have.has(c+'/'+d.id)&&!Q.some(o=>o.col===c&&o.id===d.id))Q.push({op:'set',col:c,id:d.id,doc:d})}));saveQ();await flush();if(!Q.length)try{localStorage.setItem('jela-seeded2','1')}catch(e){}}
   j.docs.forEach(x=>{if(!s[x.col]||Q.some(o=>o.col===x.col&&o.id===x.id))return;if(x.del)delete s[x.col][x.id];else s[x.col][x.id]=x.d;seq=Math.max(seq,x.u)});
   try{localStorage.setItem(SK,String(seq))}catch(e){}keep();if(!Q.length)stat('সিঙ্ক চালু ✓')}
   catch(e){stat('অফলাইন — পুরনো তথ্য দেখাচ্ছে',true)}finally{last=Date.now();pulling=null}})()};
