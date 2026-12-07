@@ -751,6 +751,11 @@ h1::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:5px;
 .payc .pr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13.5px}.payc .pr:last-child{border-bottom:0}
 .payc .pr small{color:var(--muted)}.payc .pr b.pos{color:var(--income)}.payc .pr b.neg{color:#c0362d}.payc .pr b.bad{color:#c0362d}
 .payc .pr.tot{background:var(--brand-soft);margin:2px -12px;padding:7px 12px;font-weight:700;font-size:15px}
+
+.psl{font-size:13.5px}.psl table{width:100%;border-collapse:collapse;margin:0 0 8px}.psl th,.psl td{border:1px solid #c9c9c9;padding:4px 8px;text-align:left;vertical-align:top}.psl .pi th{background:#f1f5f2;width:22%;font-weight:600;font-size:12.5px}.psl td.n{text-align:right;white-space:nowrap;width:34%}.psl small{color:#666}
+.psl h4{margin:10px 0 4px;font-size:13.5px;color:#0f5b3a}.psl tr.rtot td{background:#e4f3ea;font-size:15px}.psl tr.rdu td{background:#fbe7e4}.psl tr.rpl td.n{color:#1c6b3a}.psl tr.rmi td.n{color:#a1281c}
+.psg{margin-top:42px;display:flex;justify-content:flex-end}.psg span{border-top:1px solid #333;padding:3px 22px;font-size:12.5px}
+.pg .psl{font-size:15px;padding:0 6px}.pg .psl th,.pg .psl td{padding:7px 10px}
 </style>
 
 <header class="top">
@@ -1542,6 +1547,8 @@ function tAdj(t,k,kind){return sum((t.adj||[]).filter(function(x){return x.month
 function tNet(t,k){return Math.max(0,tPro(t,k).amt+tAdj(t,k,'add')-tAdj(t,k,'ded'))}
 function tPaid(t,k){return sum((t.pays||[]).filter(function(x){return x.month===k}),function(x){return num(x.amount)})}
 function tDue(t){var tot=0;tMonths(t).forEach(function(k){tot+=Math.max(0,tNet(t,k)-tPaid(t,k))});return tot}
+function leaveHrs(l){return l.hours?num(l.hours):leaveDays(l)*8}
+function fmtHrs(h){var d=Math.floor(h/8),r=Math.round((h-d*8)*10)/10;return ((d?bn(d)+' দিন':'')+(d&&r?' ':'')+(r?bn(r)+' ঘণ্টা':''))||'০'}
 function leaveDays(l){if(!l.from)return 0;var a=new Date(l.from),b=new Date(l.to||l.from);return Math.max(1,Math.round((b-a)/864e5)+1)}
 function newTD(t){t=t||{};return {id:t.id||'',name:t.name||'',desig:t.desig||'',mobile:t.mobile||'',mobile2:t.mobile2||'',address:t.address||'',nid:t.nid||'',joinDate:t.joinDate||'',salary:t.salary||'',allowance:t.allowance||'',left:!!t.left,leftDate:t.leftDate||'',pays:t.pays||[],adj:t.adj||[],leaves:t.leaves||[],note:t.note||''}}
 function teacherById(id){return (S.teachers||[]).find(function(x){return x.id===id})}
@@ -1576,6 +1583,44 @@ function teacherForm(d){
     save();closeModal();render();toast('সংরক্ষণ হয়েছে');
   };
 }
+
+function leaveInMonth(t,k){
+  var n=dimOf(k),a=k+'-01',b=k+'-'+pad(n),h=0;
+  (t.leaves||[]).forEach(function(l){
+    if(!l.from)return;
+    if(l.hours){if(l.from.slice(0,7)===k)h+=num(l.hours);return}
+    var f=l.from<a?a:l.from,e=(l.to||l.from)>b?b:(l.to||l.from);
+    if(f>e)return;h+=(Math.round((new Date(e)-new Date(f))/864e5)+1)*8;
+  });
+  return h;
+}
+function salaryBody(t,k){
+  var pr=tPro(t,k),adds=(t.adj||[]).filter(function(x){return x.month===k&&x.kind==='add'}),deds=(t.adj||[]).filter(function(x){return x.month===k&&x.kind==='ded'});
+  var ad=tAdj(t,k,'add'),de=tAdj(t,k,'ded'),net=tNet(t,k),pays=(t.pays||[]).filter(function(x){return x.month===k}),paid=tPaid(t,k),rest=Math.max(0,net-paid);
+  var lv=leaveInMonth(t,k),svcHrs=pr.c*8,here=Math.max(0,svcHrs-lv);
+  var row=function(a,b,cls){return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+a+'</td><td class="n">'+b+'</td></tr>'};
+  return '<div class="psl"><table class="pi"><tr><th>নাম</th><td>'+esc(t.name)+'</td><th>পদবি</th><td>'+esc(t.desig||'শিক্ষক')+'</td></tr><tr><th>মোবাইল</th><td>'+esc(bn(t.mobile||'—'))+'</td><th>নিয়োগের তারিখ</th><td>'+(t.joinDate?fmtDate(t.joinDate):'—')+'</td></tr><tr><th>বেতনের মাস</th><td>'+mLabel(k)+'</td><th>তারিখ</th><td>'+fmtDate(todayISO())+'</td></tr></table>'+
+  '<h4>মাদ্রাসায় উপস্থিতি ও ছুটি</h4><table>'+
+  row('মাসের মোট দিন',bn(pr.n)+' দিন')+
+  row('কর্মকাল'+(pr.c!==pr.n?' <small>(যোগদান/ছাড়ার তারিখ অনুযায়ী)</small>':''),bn(pr.c)+' দিন')+
+  row('ছুটিতে ছিলেন',lv?fmtHrs(lv):'নেই')+
+  row('মাদ্রাসায় ছিলেন (কর্মকাল − ছুটি)',fmtHrs(here))+'</table>'+
+  '<h4>বেতন হিসাব</h4><table>'+
+  row('মূল বেতন',money(num(t.salary)))+(num(t.allowance)?row('মাসিক ভাতা',money(num(t.allowance))):'')+
+  (pr.c!==pr.n?row('কাজের দিন অনুযায়ী প্রাপ্য <small>('+bn(pr.c)+' ÷ ৩০ দিন)</small>',money(pr.amt)):row('প্রাপ্য বেতন (পূর্ণ মাস)',money(pr.amt)))+
+  adds.map(function(x){return row('+ '+esc(x.label)+(x.note?' <small>— '+esc(x.note)+'</small>':''),money(num(x.amount)),'rpl')}).join('')+
+  deds.map(function(x){return row('− '+esc(x.label)+(x.note?' <small>— '+esc(x.note)+'</small>':''),money(num(x.amount)),'rmi')}).join('')+
+  (adds.length||deds.length?row('মোট যোগ / কর্তন','+'+money(ad)+' / −'+money(de)):'')+
+  row('<b>নিট প্রদেয় বেতন</b>','<b>'+money(net)+'</b>','rtot')+'</table>'+
+  '<h4>পরিশোধ</h4><table>'+(pays.length?pays.map(function(x){return row('দেওয়া হয়েছে'+(x.date?' <small>('+fmtDate(x.date)+')</small>':''),money(num(x.amount)))}).join(''):row('এ মাসে এখনো কিছু দেওয়া হয়নি','৳ ০'))+row('মোট পরিশোধ',money(paid))+row('<b>বাকী</b>','<b>'+money(rest)+'</b>',rest?'rdu':'')+'</table>'+
+  '<div class="psg"><span>অনুমোদনকারী</span></div></div>';
+}
+function salaryModal(id,k){
+  var t=teacherById(id);if(!t)return;k=k||ui.tMonth||curKey();
+  openModal('<div class="slip vc" style="padding:0;border:0;box-shadow:none"><div class="sh"><img class="sl" src="'+curLogo()+'" alt=""><div class="st"><h3>'+esc(S.settings.org)+'</h3><div class="ad">'+esc(S.settings.address)+'</div></div></div><div class="rib"><span>বেতন ভাউচার</span></div>'+salaryBody(t,k)+'</div>'+
+  '<div class="row" style="margin-top:12px"><button class="btn" data-act="tslippdf" data-id="'+id+'" data-m="'+k+'">PDF ডাউনলোড</button><button class="btn ghost" data-act="mclose">বন্ধ করুন</button></div>','prof');
+}
+function salaryPage(t,k){return '<div class="pg">'+pgHead('বেতন ভাউচার',t.name+' · '+mLabel(k))+salaryBody(t,k)+pgFoot(1,1)+'</div>'}
 function teacherModal(id,tab){
   var t=teacherById(id);if(!t)return;ui.tProf=id;tab=tab||ui.tTab||'info';ui.tTab=tab;
   var phones=[t.mobile,t.mobile2].filter(Boolean),yr=String(new Date().getFullYear());
@@ -1585,7 +1630,7 @@ function teacherModal(id,tab){
   var body='';
   if(tab==='info'){
     var li=(t.leaves||[]).filter(function(l){return (l.from||'').slice(0,4)===yr});
-    body='<dl class="tdl"><dt>নিয়োগের তারিখ</dt><dd>'+(t.joinDate?fmtDate(t.joinDate):'—')+'</dd><dt>মাসিক বেতন</dt><dd>'+money(num(t.salary))+'</dd><dt>ভাতা</dt><dd>'+money(num(t.allowance))+'</dd><dt>মোট (বেতন + ভাতা)</dt><dd><b>'+money(tTotal(t))+'</b></dd><dt>জাতীয় পরিচয়পত্র</dt><dd>'+esc(bn(t.nid||'—'))+'</dd><dt>ঠিকানা</dt><dd>'+esc(t.address||'—')+'</dd><dt>এ বছরের ছুটি</dt><dd>'+bn(sum(li,leaveDays))+' দিন</dd><dt>মোট বকেয়া বেতন</dt><dd><b class="'+(tDue(t)?'bad':'')+'">'+money(tDue(t))+'</b></dd>'+(t.note?'<dt>মন্তব্য</dt><dd>'+esc(t.note)+'</dd>':'')+'</dl>';
+    body='<dl class="tdl"><dt>নিয়োগের তারিখ</dt><dd>'+(t.joinDate?fmtDate(t.joinDate):'—')+'</dd><dt>মাসিক বেতন</dt><dd>'+money(num(t.salary))+'</dd><dt>ভাতা</dt><dd>'+money(num(t.allowance))+'</dd><dt>মোট (বেতন + ভাতা)</dt><dd><b>'+money(tTotal(t))+'</b></dd><dt>জাতীয় পরিচয়পত্র</dt><dd>'+esc(bn(t.nid||'—'))+'</dd><dt>ঠিকানা</dt><dd>'+esc(t.address||'—')+'</dd><dt>এ বছরের ছুটি</dt><dd>'+fmtHrs(sum(li,leaveHrs))+'</dd><dt>মোট বকেয়া বেতন</dt><dd><b class="'+(tDue(t)?'bad':'')+'">'+money(tDue(t))+'</b></dd>'+(t.note?'<dt>মন্তব্য</dt><dd>'+esc(t.note)+'</dd>':'')+'</dl>';
   }else if(tab==='pay'){
     var mk=ui.tMonth&&ui.tMonth>=(t.joinDate||'').slice(0,7)?ui.tMonth:curKey(),pr=tPro(t,mk),ad=tAdj(t,mk,'add'),de=tAdj(t,mk,'ded'),net=tNet(t,mk),pd=tPaid(t,mk),rest=Math.max(0,net-pd);
     var ms=tMonths(t).slice().reverse(),paidAll=sum(t.pays||[],function(x){return num(x.amount)});
@@ -1596,26 +1641,26 @@ function teacherModal(id,tab){
     '<div class="pr"><span>+ বোনাস / বাড়তি</span><b class="pos">'+money(ad)+'</b></div><div class="pr"><span>− কর্তন</span><b class="neg">'+money(de)+'</b></div>'+
     '<div class="pr tot"><span>নিট প্রদেয় বেতন</span><b>'+money(net)+'</b></div><div class="pr"><span>দেওয়া হয়েছে</span><b>'+money(pd)+'</b></div><div class="pr"><span>বাকী</span><b class="'+(rest?'bad':'')+'">'+money(rest)+'</b></div></div>'+
     (adjs.length?'<div class="drs" style="margin-top:8px">'+adjs.map(function(x){return '<div class="dc'+(x.kind==='ded'?' hasdue':'')+'"><div class="dc-t"><span class="dc-n"><b>'+(x.kind==='ded'?'− ':'+ ')+esc(x.label)+'</b><i>'+esc(x.note||'')+'</i></span><span class="pill '+(x.kind==='ded'?'due':'ok')+'">'+money(num(x.amount))+'</span>'+(RO?'':'<button class="btn sm dg" data-tadel="'+x.id+'">×</button>')+'</div></div>'}).join('')+'</div>':'')+
-    (RO?'':'<details class="pfbk" style="margin-top:8px" open><summary>বোনাস / কর্তন যোগ করুন</summary><div class="f" style="margin-top:8px"><div class="full"><div class="seg" id="adk"><button type="button" data-k="add" class="on">+ যোগ (বোনাস)</button><button type="button" data-k="ded">− কর্তন</button></div></div><div class="full"><label for="adl">ধরন</label><select id="adl"></select></div><div id="addw" hidden><label for="add">অনুপস্থিতির দিন</label><input id="add" inputmode="numeric" placeholder="দিন লিখলে টাকা নিজে হিসাব হবে"></div><div><label for="ada">টাকা</label><input id="ada" inputmode="numeric" placeholder="০"></div><div class="full"><label for="adn">মন্তব্য</label><input id="adn"></div><div class="full"><button class="btn" id="adgo">যোগ করুন</button></div></div></details>')+
-    '<div class="f" style="margin:10px 0 4px"><div><label for="pa">এই মাসে টাকা দিলেন</label><input id="pa" inputmode="numeric" value="'+esc(String(rest||''))+'"></div><div style="align-self:end"><button class="btn" id="pgo">বেতন দেওয়া হলো</button></div></div>'+
+    (RO?'':'<details class="pfbk" style="margin-top:8px" open><summary>বোনাস / কর্তন যোগ করুন</summary><div class="f" style="margin-top:8px"><div class="full"><div class="seg" id="adk"><button type="button" data-k="add" class="on">+ যোগ (বোনাস)</button><button type="button" data-k="ded">− কর্তন</button></div></div><div class="full"><label for="adl">ধরন (নিজে লিখুন বা তালিকা থেকে বাছুন)</label><input id="adl" list="adlist" autocomplete="off"><datalist id="adlist"></datalist></div><div id="addw" hidden class="f full" style="grid-column:1/-1"><div><label for="add">অনুপস্থিতির দিন</label><input id="add" inputmode="decimal" placeholder="০"></div><div><label for="adh">অনুপস্থিতির ঘণ্টা</label><input id="adh" inputmode="decimal" placeholder="০"></div><div class="full pfs">দিন/ঘণ্টা লিখলে (টাকা ফাঁকা রাখলে) কর্তন নিজে হিসাব হবে: মূল বেতন ÷ ৩০ ÷ ৮ ঘণ্টা।</div></div><div><label for="ada">টাকা</label><input id="ada" inputmode="numeric" placeholder="০"></div><div class="full"><label for="adn">মন্তব্য</label><input id="adn"></div><div class="full"><button class="btn" id="adgo">যোগ করুন</button></div></div></details>')+
+    '<div class="f" style="margin:10px 0 4px"><div><label for="pa">এই মাসে টাকা দিলেন</label><input id="pa" inputmode="numeric" value="'+esc(String(rest||''))+'"></div><div style="align-self:end"><button class="btn" id="pgo">বেতন দেওয়া হলো</button></div></div><button class="btn ghost" data-act="tslip" data-id="'+t.id+'" data-m="'+mk+'" style="width:100%">এ মাসের বেতন ভাউচার দেখুন / ডাউনলোড</button>'+
     (ms.length?'<h3 style="margin:14px 0 6px;font-size:14px">মাসওয়ারি হিসাব</h3><div class="drs">'+ms.slice(0,24).map(function(k){var p=tPaid(t,k),n2=tNet(t,k),d=Math.max(0,n2-p);return '<div class="dc'+(d?' hasdue':'')+'" data-tmk="'+k+'" style="cursor:pointer"><div class="dc-t"><span class="dc-n"><b>'+mLabel(k)+'</b></span><span class="pill '+(d?'due">বাকী':'ok">পরিশোধিত')+'</span></div><div class="dc-b"><span>নিট <b>'+money(n2)+'</b></span><span>দেওয়া <b class="pos">'+money(p)+'</b></span><span>বাকী <b class="'+(d?'bad':'')+'">'+money(d)+'</b></span></div></div>'}).join('')+'</div>':'<div class="empty">নিয়োগের তারিখ দিলে মাসের হিসাব দেখা যাবে</div>')+
     ((t.pays||[]).length&&!RO?'<details class="pfbk" style="margin-top:8px"><summary>দেওয়া টাকার তালিকা ('+bn(t.pays.length)+')</summary>'+t.pays.slice().sort(function(a,b){return b.month.localeCompare(a.month)}).map(function(x){return '<div class="pfc"><span>'+mLabel(x.month)+'<em>'+money(num(x.amount))+'</em></span><button class="btn sm dg" data-tpdel="'+x.id+'">মুছুন</button></div>'}).join('')+'</details>':'');
   }else{
     var lv=(t.leaves||[]).slice().sort(function(a,b){return (b.from||'').localeCompare(a.from||'')});
-    body=(RO?'':'<div class="f" style="margin:4px 0 10px"><div><label for="lf">শুরুর তারিখ</label><input type="date" id="lf" value="'+todayISO()+'"></div><div><label for="lt">শেষ তারিখ</label><input type="date" id="lt"></div><div class="full"><label for="lr">কারণ / ধরন</label><input id="lr" placeholder="যেমন: অসুস্থতা, নৈমিত্তিক"></div><div class="full"><button class="btn" id="lgo">ছুটি যোগ করুন</button></div></div>')+
-    (lv.length?'<div class="drs">'+lv.map(function(l){return '<div class="dc"><div class="dc-t"><span class="dc-n"><b>'+fmtDate(l.from)+(l.to&&l.to!==l.from?' – '+fmtDate(l.to):'')+'</b><i>'+esc(l.reason||'')+'</i></span><span class="pill none">'+bn(leaveDays(l))+' দিন</span></div>'+(RO?'':'<div class="dc-b"><button class="btn sm dg" data-tldel="'+l.id+'">মুছুন</button></div>')+'</div>'}).join('')+'</div>':'<div class="empty">কোনো ছুটি নেই</div>');
+    body=(RO?'':'<div class="f" style="margin:4px 0 10px"><div><label for="lf">শুরুর তারিখ</label><input type="date" id="lf" value="'+todayISO()+'"></div><div><label for="lt">শেষ তারিখ</label><input type="date" id="lt"></div><div><label for="lh">ঘণ্টা (আংশিক দিন হলে)</label><input id="lh" inputmode="decimal" placeholder="যেমন: ৩"></div><div class="pfs" style="align-self:end">ঘণ্টা দিলে শুধু শুরুর তারিখ ধরা হবে (১ দিন = ৮ ঘণ্টা)</div><div class="full"><label for="lr">কারণ / ধরন</label><input id="lr" placeholder="যেমন: অসুস্থতা, নৈমিত্তিক"></div><div class="full"><button class="btn" id="lgo">ছুটি যোগ করুন</button></div></div>')+
+    (lv.length?'<div class="mini" style="grid-template-columns:1fr 1fr"><div class="mn"><span>মোট ছুটি (সব সময়)</span><b>'+fmtHrs(sum(lv,leaveHrs))+'</b></div><div class="mn"><span>এ বছর</span><b>'+fmtHrs(sum(lv.filter(function(l){return (l.from||'').slice(0,4)===yr}),leaveHrs))+'</b></div></div><div class="drs">'+lv.map(function(l){return '<div class="dc"><div class="dc-t"><span class="dc-n"><b>'+fmtDate(l.from)+(l.to&&l.to!==l.from?' – '+fmtDate(l.to):'')+'</b><i>'+esc(l.reason||'')+'</i></span><span class="pill none">'+(l.hours?bn(l.hours)+' ঘণ্টা':bn(leaveDays(l))+' দিন')+'</span></div>'+(RO?'':'<div class="dc-b"><button class="btn sm dg" data-tldel="'+l.id+'">মুছুন</button></div>')+'</div>'}).join('')+'</div>':'<div class="empty">কোনো ছুটি নেই</div>');
   }
   var acts='<div class="pfact">'+(RO?'':'<button class="btn ghost" data-act="tedit" data-id="'+t.id+'">সম্পাদনা</button>'+(t.left?'<button class="btn ghost" data-act="tback" data-id="'+t.id+'">ফিরিয়ে আনুন</button>':'<button class="btn ghost" data-act="tleft" data-id="'+t.id+'">ছেড়ে গেছেন</button>')+'<button class="btn dg" data-act="tdel" data-id="'+t.id+'">মুছুন</button>')+'<button class="btn ghost" data-act="mclose">বন্ধ করুন</button></div>';
   openModal('<div class="pf">'+head+tabs+'<div class="tbody">'+body+'</div>'+acts+'</div>','prof');
   document.querySelectorAll('#ttabs button').forEach(function(b){b.onclick=function(){teacherModal(id,b.dataset.t)}});
   if($('#pmsel'))$('#pmsel').onchange=function(e){ui.tMonth=e.target.value;teacherModal(id,'pay')};
   document.querySelectorAll('[data-tmk]').forEach(function(c){c.onclick=function(){ui.tMonth=c.dataset.tmk;teacherModal(id,'pay')}});
-  if($('#adk')){var ADD=['বোনাস','ওভারটাইম','বাড়তি ভাতা','অন্যান্য যোগ'],DED=['অনুপস্থিতি (বিনা ছুটি)','অগ্রিম গ্রহণ','অন্যান্য কর্তন'],kind='add';function fillAd(){$('#adl').innerHTML=(kind==='add'?ADD:DED).map(function(x){return '<option>'+x+'</option>'}).join('');$('#addw').hidden=kind!=='ded'}fillAd();document.querySelectorAll('#adk button').forEach(function(b){b.onclick=function(){kind=b.dataset.k;document.querySelectorAll('#adk button').forEach(function(x){x.classList.toggle('on',x===b)});fillAd()}});
-    $('#adgo').onclick=function(){var amt=num($('#ada').value),dy=num($('#add').value);if(!amt&&dy&&kind==='ded')amt=Math.round(tBase(t)/30*dy);if(!amt){toast('টাকা বা দিন লিখুন');return}var mk2=ui.tMonth||curKey();t.adj=t.adj||[];t.adj.push({id:uid(),month:mk2,kind:kind,label:$('#adl').value+(dy&&kind==='ded'?' — '+bn(dy)+' দিন':''),amount:String(amt),note:$('#adn').value.trim()});save();render();teacherModal(id,'pay');toast('যোগ হয়েছে')}}
+  if($('#adk')){var ADD=['বোনাস','ওভারটাইম','বাড়তি ভাতা','অন্যান্য যোগ'],DED=['অনুপস্থিতি (বিনা ছুটি)','অগ্রিম গ্রহণ','অন্যান্য কর্তন'],kind='add';function fillAd(){var L=kind==='add'?ADD:DED;$('#adlist').innerHTML=L.map(function(x){return '<option value="'+x+'">'}).join('');$('#adl').value=L[0];$('#addw').hidden=kind!=='ded'}fillAd();document.querySelectorAll('#adk button').forEach(function(b){b.onclick=function(){kind=b.dataset.k;document.querySelectorAll('#adk button').forEach(function(x){x.classList.toggle('on',x===b)});fillAd()}});
+    $('#adgo').onclick=function(){var amt=num($('#ada').value),dy=num($('#add').value),hr=num($('#adh').value);if(!amt&&(dy||hr)&&kind==='ded')amt=Math.round(tBase(t)/30*(dy+hr/8));if(!amt){toast('টাকা বা দিন/ঘণ্টা লিখুন');return}var lb=($('#adl').value||'').trim()||(kind==='add'?'বোনাস':'কর্তন');var mk2=ui.tMonth||curKey();t.adj=t.adj||[];t.adj.push({id:uid(),month:mk2,kind:kind,label:lb+(kind==='ded'&&(dy||hr)?' — '+(dy?bn(dy)+' দিন ':'')+(hr?bn(hr)+' ঘণ্টা':''):''),amount:String(amt),note:$('#adn').value.trim()});save();render();teacherModal(id,'pay');toast('যোগ হয়েছে')}}
   document.querySelectorAll('[data-tadel]').forEach(function(b){b.onclick=function(){t.adj=t.adj.filter(function(x){return x.id!==b.dataset.tadel});save();render();teacherModal(id,'pay')}});
-  if($('#pgo'))$('#pgo').onclick=function(){var a=num($('#pa').value);if(!a){toast('টাকার পরিমাণ লিখুন');return}t.pays=t.pays||[];t.pays.push({id:uid(),month:ui.tMonth||curKey(),amount:String(a),date:todayISO()});save();render();teacherModal(id,'pay');toast('যোগ হয়েছে')};
+  if($('#pgo'))$('#pgo').onclick=function(){var a=num($('#pa').value);if(!a){toast('টাকার পরিমাণ লিখুন');return}t.pays=t.pays||[];t.pays.push({id:uid(),month:ui.tMonth||curKey(),amount:String(a),date:todayISO()});save();render();salaryModal(id,ui.tMonth||curKey());toast('বেতন দেওয়া হয়েছে')};
   document.querySelectorAll('[data-tpdel]').forEach(function(b){b.onclick=function(){t.pays=t.pays.filter(function(x){return x.id!==b.dataset.tpdel});save();render();teacherModal(id,'pay')}});
-  if($('#lgo'))$('#lgo').onclick=function(){var f=$('#lf').value;if(!f){toast('তারিখ দিন');return}t.leaves=t.leaves||[];t.leaves.push({id:uid(),from:f,to:$('#lt').value||f,reason:$('#lr').value.trim()});save();render();teacherModal(id,'leave');toast('ছুটি যোগ হয়েছে')};
+  if($('#lgo'))$('#lgo').onclick=function(){var f=$('#lf').value;if(!f){toast('তারিখ দিন');return}t.leaves=t.leaves||[];var lhr=num($('#lh').value);t.leaves.push({id:uid(),from:f,to:lhr?f:($('#lt').value||f),hours:lhr||'',reason:$('#lr').value.trim()});save();render();teacherModal(id,'leave');toast('ছুটি যোগ হয়েছে')};
   document.querySelectorAll('[data-tldel]').forEach(function(b){b.onclick=function(){t.leaves=t.leaves.filter(function(x){return x.id!==b.dataset.tldel});save();render();teacherModal(id,'leave')}});
 }
 function bookPages(s,y){return ['<div class="pg bkpg">'+bookHTML(s,y)+pgFoot(1,1)+'</div>']}
@@ -1837,6 +1882,8 @@ document.addEventListener('click',function(e){
   if(a==='dlpdf')return makePdf(monthlyPages(ui.monthlyMonth),'monthly-report-'+ui.monthlyMonth+'.pdf');
   if(a==='bkpdf'){var bs=studentById(t.dataset.id);if(bs)return makePdf(bookPages(bs,ui.bookYear||String(new Date().getFullYear())),'salary-book-'+bs.idNo+'.pdf')}
   if(a==='nop')return;
+  if(a==='tslip')return salaryModal(t.dataset.id,t.dataset.m);
+  if(a==='tslippdf'){var st2=teacherById(t.dataset.id);if(st2)makePdf([salaryPage(st2,t.dataset.m)],'salary-'+t.dataset.m+'.pdf');return}
   if(a==='mealtog'){var ms=studentById(t.dataset.id);if(!ms)return;var son=t.dataset.on==='1';openModal('<h2>'+(son?'খাবার চালু':'খাবার বন্ধ')+'</h2><p style="margin:0 0 10px">'+esc(ms.name)+' — '+(son?'যে তারিখ থেকে খাবার চালু হবে সেই তারিখ দিন। ওই তারিখ থেকে মাসের শেষ পর্যন্ত খোরাকী বিল যুক্ত হবে।':'খাবারের শেষ দিন দিন। ওই তারিখ পর্যন্ত বিল হবে, বাকি দিনের টাকা নিজে থেকে বাদ যাবে।')+'</p><label for="mdt">'+(son?'চালুর তারিখ':'শেষ তারিখ (এই দিন পর্যন্ত খাবে)')+'</label><input type="date" id="mdt" value="'+todayISO()+'"><div class="row" style="margin-top:14px"><button class="btn" id="mdGo">নিশ্চিত করুন</button><button class="btn ghost" data-act="mclose">বাতিল</button></div>');$('#mdGo').onclick=function(){var dt=$('#mdt').value||todayISO();ms.meals=ms.meals||[];var ed=dt;if(!son){var q=new Date(dt);q.setDate(q.getDate()+1);ed=q.getFullYear()+'-'+pad(q.getMonth()+1)+'-'+pad(q.getDate())}ms.meals.push({id:uid(),date:ed,on:son});save();closeModal();render();profileModal(ms.id);toast('সংরক্ষণ হয়েছে')};return}
   if(a==='tpick')return teacherModal(t.dataset.id);
   if(a==='tnew')return teacherForm(newTD());
