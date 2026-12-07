@@ -752,7 +752,7 @@ h1::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:5px;
 .payc .pr small{color:var(--muted)}.payc .pr b.pos{color:var(--income)}.payc .pr b.neg{color:#c0362d}.payc .pr b.bad{color:#c0362d}
 .payc .pr.tot{background:var(--brand-soft);margin:2px -12px;padding:7px 12px;font-weight:700;font-size:15px}
 
-.psl{font-size:13.5px}.psl table{width:100%;border-collapse:collapse;margin:0 0 8px}.psl th,.psl td{border:1px solid #c9c9c9;padding:4px 8px;text-align:left;vertical-align:top}.psl .pi th{background:#f1f5f2;width:22%;font-weight:600;font-size:12.5px}.psl td.n{text-align:right;white-space:nowrap;width:34%}.psl small{color:#666}
+.psl{font-size:13.5px}.psl table{width:100%;border-collapse:collapse;margin:0 0 8px}.psl th,.psl td{border:1px solid #c9c9c9;padding:4px 8px;text-align:left;vertical-align:top}.psl .pi{table-layout:fixed}.psl .pi td{overflow-wrap:anywhere}.psl .pi th{background:#f1f5f2;width:20%;font-weight:600;font-size:12.5px}.psl td.n{text-align:right;white-space:nowrap;width:34%}.psl small{color:#666}
 .psl h4{margin:10px 0 4px;font-size:13.5px;color:#0f5b3a}.psl tr.rtot td{background:#e4f3ea;font-size:15px}.psl tr.rdu td{background:#fbe7e4}.psl tr.rpl td.n{color:#1c6b3a}.psl tr.rmi td.n{color:#a1281c}
 .psg{margin-top:42px;display:flex;justify-content:flex-end}.psg span{border-top:1px solid #333;padding:3px 22px;font-size:12.5px}
 .pg .psl{font-size:15px;padding:0 6px}.pg .psl th,.pg .psl td{padding:7px 10px}
@@ -1599,7 +1599,7 @@ function salaryBody(t,k){
   var ad=tAdj(t,k,'add'),de=tAdj(t,k,'ded'),net=tNet(t,k),pays=(t.pays||[]).filter(function(x){return x.month===k}),paid=tPaid(t,k),rest=Math.max(0,net-paid);
   var lv=leaveInMonth(t,k),svcHrs=pr.c*8,here=Math.max(0,svcHrs-lv);
   var row=function(a,b,cls){return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+a+'</td><td class="n">'+b+'</td></tr>'};
-  return '<div class="psl"><table class="pi"><tr><th>নাম</th><td>'+esc(t.name)+'</td><th>পদবি</th><td>'+esc(t.desig||'শিক্ষক')+'</td></tr><tr><th>মোবাইল</th><td>'+esc(bn(t.mobile||'—'))+'</td><th>নিয়োগের তারিখ</th><td>'+(t.joinDate?fmtDate(t.joinDate):'—')+'</td></tr><tr><th>বেতনের মাস</th><td>'+mLabel(k)+'</td><th>তারিখ</th><td>'+fmtDate(todayISO())+'</td></tr></table>'+
+  return '<div class="psl"><table class="pi"><tr><th>নাম</th><td>'+esc(t.name)+'</td><th>পদবি</th><td>'+esc(t.desig||'শিক্ষক')+'</td></tr><tr><th>বেতনের মাস</th><td>'+mLabel(k)+'</td><th>তারিখ</th><td>'+fmtDate(todayISO())+'</td></tr></table>'+
   '<h4>মাদ্রাসায় উপস্থিতি ও ছুটি</h4><table>'+
   row('মাসের মোট দিন',bn(pr.n)+' দিন')+
   row('কর্মকাল'+(pr.c!==pr.n?' <small>(যোগদান/ছাড়ার তারিখ অনুযায়ী)</small>':''),bn(pr.c)+' দিন')+
