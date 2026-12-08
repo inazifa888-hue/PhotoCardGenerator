@@ -546,12 +546,6 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 
-<div id="lock" hidden>
-  <div class="lbox"><div class="hlogo" id="lkLogo">৳</div><h2 id="lkName"></h2><p>প্রবেশের পিন লিখুন</p>
-    <input id="lkPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="পিন">
-    <div id="lkMsg" class="note"></div>
-    <button class="btn primary" type="button" id="lkGo">প্রবেশ করুন</button></div>
-</div>
 <div class="app">
   <aside class="side">
     <div class="brand"><div class="logo" id="logo" aria-hidden="true">৳</div><div><b id="brandName">প্রতিষ্ঠানের নাম</b><small id="brandSub" title="সংস্করণ ৩০">অর্থ বিভাগ</small></div></div>
@@ -771,13 +765,6 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
           <div><button class="btn primary" type="submit" id="setSave">সংরক্ষণ করুন</button></div>
         </form>
       </div>
-      <div class="card" id="pinCard" style="margin-top:10px" hidden>
-        <h2 class="pt">পিন লক (প্রবেশের পাসওয়ার্ড)</h2>
-        <div id="pinState"></div>
-        <div class="two"><div class="field"><label for="sPin1">নতুন পিন (৪–৮ সংখ্যা)</label><input id="sPin1" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></div><div class="field"><label for="sPin2">আবার লিখুন</label><input id="sPin2" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></div></div>
-        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="pinSet">পিন চালু / বদলান</button><button class="btn" type="button" id="pinOff" hidden>পিন বন্ধ করুন</button></div>
-        <div class="pinwarn">এটা সাধারণ পাহারা: সাইট খুললে প্রথমে পিন চাইবে। পিন (হ্যাশ করা অবস্থায়) সেটিংসের সঙ্গে সংরক্ষিত থাকে, তাই বড় সুরক্ষা নয়। আসল সুরক্ষা হলো Claude-এর Share মেনুতে কাকে অনুমতি দিয়েছেন। পিন ভুলে গেলে আমাকে বলুন, সরিয়ে দেব।</div>
-      </div>
       <details class="card who" style="margin-top:10px"><summary>কারা কী করতে পারেন</summary><p class="note" style="margin:0;font-size:14px">Share মেনু থেকে সদস্যদের যোগ করুন। <b>প্রশাসক (Editor)</b> সেটিংস বদলান ও রশিদ বা ভাউচার বাতিল বা মুছে ফেলেন। <b>কন্ট্রিবিউটর</b> রশিদ ও ভাউচার লেখেন ও সম্পাদনা করেন। <b>ভিউয়ার</b> শুধু দেখতে পারেন। মুছে ফেললে ওই নম্বরটি ফাঁকা থেকে যায়। তাই নম্বরের ধারা ঠিক রাখতে ভুল হলে কারণ লিখে বাতিল করাই ভালো।</p>
       </details>
     </section>
@@ -802,9 +789,9 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
       <div class="acts2"><button class="btn" type="button" id="cBack">ফিরে যান</button><button class="btn danger on" type="button" id="cGo">বাতিল নিশ্চিত করুন</button></div>
     </div>
     <div class="acts2" id="rcActs">
-      <a class="btn wa" id="rcWa" target="_blank" rel="noopener noreferrer" href="#" hidden>WhatsApp</a>
+      <a class="btn wa" id="rcWa" target="_blank" rel="noopener noreferrer" href="#" hidden>শুধু লেখা (WhatsApp)</a>
       <button class="btn" type="button" id="rcCopy">বার্তা কপি</button>
-      <button class="btn primary" type="button" id="rcPng">ছবি (PNG)</button>
+      <button class="btn primary" type="button" id="rcPng">ছবিসহ মেসেজ পাঠান</button>
       <button class="btn" type="button" id="rcDl">ডাউনলোড (HTML)</button>
       <button class="btn" type="button" id="rcEdit" hidden>সম্পাদনা</button>
       <button class="btn danger" type="button" id="rcVoid" hidden>বাতিল করুন</button>
@@ -1081,59 +1068,11 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     });
     return '<svg class="chart" viewBox="0 0 '+Wd+" "+H+'" role="img" aria-label="গত ছয় মাসের আয় ও ব্যয়ের চার্ট">'+g+bars+"</svg>";
   }
-  /* ---------- পিন লক ---------- */
-  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
-  function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
-  function ssSet(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}
-  async function hashPin(pin,salt){
-    var t=String(salt)+":"+pin;
-    try{var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
-    catch(e){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return "f"+h.toString(16)}
-  }
-  function lockCheck(){
-    var lk=$("#lock");
-    if(!st.orgReady){if(lsGet("hisab-lock")==="1"&&lk.hidden){lk.hidden=false}return}
-    if(!org.pinHash){lsSet("hisab-lock","0");lk.hidden=true;return}
-    lsSet("hisab-lock","1");
-    var need=ssGet("hisab-unlocked")!==org.pinHash;
-    if(need&&lk.hidden){$("#lkPin").value="";$("#lkMsg").textContent=""}
-    lk.hidden=!need;
-    if(need){
-      $("#lkName").textContent=org.name||"আয়-ব্যয় হিসাব";
-      var l=$("#lkLogo");if(org.logo&&/^data:image\//.test(org.logo)){l.innerHTML="";var im=new Image();im.alt="";im.src=org.logo;l.appendChild(im)}else l.textContent=Array.from((org.name||"৳").trim())[0]||"৳";
-    }
-  }
-  var lkFail=0,lkWait=0;
-  async function lockTry(){
-    if(Date.now()<lkWait){$("#lkMsg").textContent="কিছুক্ষণ পরে আবার চেষ্টা করুন";return}
-    var pin=$("#lkPin").value.trim();if(!pin)return;
-    var h=await hashPin(pin,org.pinSalt||"");
-    if(h===org.pinHash){ssSet("hisab-unlocked",org.pinHash);lkFail=0;$("#lock").hidden=true;$("#lkPin").value=""}
-    else{lkFail++;$("#lkPin").value="";$("#lkMsg").textContent="পিন ঠিক নয়";if(lkFail>=5){lkWait=Date.now()+15000;lkFail=0;$("#lkMsg").textContent="অনেকবার ভুল। ১৫ সেকেন্ড পরে চেষ্টা করুন"}}
-  }
-  $("#lkGo").addEventListener("click",lockTry);
-  $("#lkPin").addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();lockTry()}});
-  if(lsGet("hisab-lock")==="1")$("#lock").hidden=false;
-  function pinDraw(){
-    $("#pinState").innerHTML=org.pinHash?'<span class="pinchip on">✓ পিন লক চালু আছে</span>':'<span class="pinchip off">পিন লক বন্ধ</span>';
-    $("#pinOff").hidden=!org.pinHash;
-  }
-  $("#pinSet").addEventListener("click",async function(){
-    var a=$("#sPin1").value.trim(),b=$("#sPin2").value.trim();
-    if(!/^\d{4,8}$/.test(a)){toast("পিন ৪ থেকে ৮টি সংখ্যার হতে হবে");return}
-    if(a!==b){toast("দুটি পিন মেলেনি");return}
-    var salt=Math.random().toString(36).slice(2,12),h=await hashPin(a,salt);
-    try{ssSet("hisab-unlocked",h);await store.saveOrg({pinHash:h,pinSalt:salt});$("#sPin1").value="";$("#sPin2").value="";toast("পিন লক চালু হয়েছে")}catch(e){fail(e)}
-  });
-  $("#pinOff").addEventListener("click",async function(){
-    try{await store.saveOrg({pinHash:"",pinSalt:""});toast("পিন লক বন্ধ করা হয়েছে")}catch(e){fail(e)}
-  });
   /* ---------- অ্যাডমিন ট্যাব ---------- */
   var aTabs=null;
   function adminTabs(){
     var cards=document.querySelectorAll("#org > .card, #org > details.card");
-    var listC=cards[0],bkC=cards[1],formC=document.querySelector("#setForm").closest(".card"),pinC=$("#pinCard"),whoC=document.querySelector("#org > details.who");
+    var listC=cards[0],bkC=cards[1],formC=document.querySelector("#setForm").closest(".card"),whoC=document.querySelector("#org > details.who");
     var form=$("#setForm"),groups=[],cur=null;
     [].slice.call(form.children).forEach(function(ch){
       if(ch.querySelector&&ch.querySelector("#setSave")||ch.id==="setSave"){cur=null;return}
@@ -1146,8 +1085,8 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
       {k:"sig",t:"স্বাক্ষর ও লেখা",c:"#c0392b",els:[formC,groups[2]]},
       {k:"lst",t:"তালিকা",c:"#7a3fb0",els:[listC]},
       {k:"bk",t:"ব্যাকআপ",c:"#0e8a8a",els:[bkC]},
-      {k:"pin",t:"পিন লক",c:"#b8621b",els:[pinC,whoC]}
-    ],all:[listC,bkC,formC,pinC,whoC].concat(groups)};
+      {k:"pin",t:"কারা পারেন",c:"#b8621b",els:[whoC]}
+    ],all:[listC,bkC,formC,whoC].concat(groups)};
     var bar=document.createElement("div");bar.className="atabs";bar.id="aTabs";
     bar.innerHTML=aTabs.list.map(function(t){return '<button type="button" class="atab" style="--tc:'+t.c+'" data-tab="'+t.k+'">'+esc(t.t)+"</button>"}).join("");
     $("#org").insertBefore(bar,listC);
@@ -1161,7 +1100,7 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     document.querySelectorAll("#aTabs .atab").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.tab===k?"true":"false")});
   }
   function renderBrand(){
-    lockCheck();pinDraw();
+    try{localStorage.removeItem("hisab-lock")}catch(e){}
     $("#brandName").textContent=org.name||"প্রতিষ্ঠানের নাম";$("#brandSub").textContent=org.tagline||"অর্থ বিভাগ";
     var lg=org.logo&&/^data:image\//.test(org.logo)?org.logo:"";
     var lo=$("#logo");lo.classList.toggle("img",!!lg);if(lg){lo.innerHTML="";var im=new Image();im.alt="";im.src=lg;lo.appendChild(im)}else lo.textContent=Array.from((org.name||"৳").trim())[0]||"৳";
@@ -1808,9 +1747,11 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     if(d.length<10)d="";
     return "https://wa.me/"+d+"?text="+encodeURIComponent(shareText(e));
   }
+  var rcPre=null;
   function drawReceipt(e){
     rcEntry=e;rcEntry.adder=names[e.by]||"";
     $("#rcBody").innerHTML=receiptInner(e,rcEntry.adder);
+    rcPre=null;try{rcPre=receiptPng(e).catch(function(){return null})}catch(x){}
     var wa=$("#rcWa");wa.hidden=e.kind!=="receipt"||e.status==="cancelled";wa.href=waLink(e);
     $("#rcVoid").hidden=!(perms.admin&&e.status!=="cancelled");$("#rcEdit").hidden=!perms.write;
     var dl_=$("#rcDel");dl_.hidden=!perms.write;dl_.textContent="মুছুন";delete dl_.dataset.armed;dl_.classList.remove("on");
@@ -1904,17 +1845,19 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     return await new Promise(function(res){cv.toBlob(res,"image/png")});
   }
   $("#rcPng").addEventListener("click",async function(){
-    if(!rcEntry)return;var b=this;b.disabled=true;
+    if(!rcEntry)return;var b=this,e=rcEntry,t0=b.textContent;b.disabled=true;
+    var msg=shareText(e),fn=vNo(e)+".png";
     try{
-      var blob=await receiptPng(rcEntry);if(!blob){toast("ছবি তৈরি করা যায়নি");return}
-      var fn=vNo(rcEntry)+".png";
-      try{var f=new File([blob],fn,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:shareText(rcEntry)});return}}catch(er){if(er&&er.name==="AbortError")return}
+      var blob=await (rcPre||receiptPng(e));if(!blob){toast("ছবি তৈরি করা যায়নি");return}
+      try{var f=new File([blob],fn,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg,title:vNo(e)});return}}catch(er){if(er&&er.name==="AbortError")return}
+      /* শেয়ার চালু নেই: বার্তা কপি + ছবি সংরক্ষণ */
+      var copied=false;try{await navigator.clipboard.writeText(msg);copied=true}catch(er){}
       var dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
-      if(!dl){toast("এখানে ছবি সংরক্ষণ করা যাচ্ছে না");return}
+      if(!dl){toast(copied?"বার্তা কপি হয়েছে। এই ব্রাউজারে ছবি সংরক্ষণ করা যাচ্ছে না":"এখানে ছবি সংরক্ষণ করা যাচ্ছে না");return}
       await dl.save({filename:fn,data:blob});
-      toast("ছবি সংরক্ষিত হয়েছে — এবার WhatsApp-এ ছবি হিসেবে পাঠান");
+      toast((copied?"বার্তা কপি ও ছবি সংরক্ষিত — ":"ছবি সংরক্ষিত — ")+"WhatsApp-এ ছবি দিয়ে বার্তাটি পেস্ট করুন");
     }catch(er){if(!er||er.code!=="declined")toast("ছবি সংরক্ষণ করা যায়নি")}
-    finally{b.disabled=false}
+    finally{b.disabled=false;b.textContent=t0}
   });
   $("#rcVoid").addEventListener("click",function(){$("#cancelBox").hidden=false;$("#rcActs").hidden=true;$("#cReason").focus()});
   $("#rcDel").addEventListener("click",function(){
