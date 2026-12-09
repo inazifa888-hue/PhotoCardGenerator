@@ -2048,17 +2048,42 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     var mr=METHODS.map(function(me){var by=function(l){return l.filter(function(e){return (e.method||METHODS[0])===me})};var o=sum(by(before),"income")-sum(by(before),"expense"),i=sum(by(m),"income"),xx=sum(by(m),"expense");return [me,num(o),num(i),num(xx),num(o+i-xx)]});
     table([{w:.28},{w:.18,al:"r"},{w:.18,al:"r"},{w:.18,al:"r"},{w:.18,al:"r"}],["মাধ্যম","পূর্বের জের","আয়","ব্যয়","সমাপনী জের"],mr,false);
     /* খাতওয়ারি */
-    function cats(type,t){
+    function cats(type,t,pct){
       var by={},cnt={};m.forEach(function(e){if(e.type===type)e.lines.forEach(function(l){by[l.cat]=(by[l.cat]||0)+l.amount;cnt[l.cat]=(cnt[l.cat]||0)+1})});
       var ks=Object.keys(by).sort(function(a,b){return by[b]-by[a]}),tot=0;
       var rows=ks.map(function(c,i){tot+=by[c];return [nf.format(i+1),c,nf.format(cnt[c]),num(by[c])]});
       heading(t);
       if(!ks.length)table([{w:1}],["কোনো লেনদেন নেই।"],[],false);
+      else if(pct){
+        var rp=ks.map(function(c,i){return [rows[i][0],rows[i][1],rows[i][2],rows[i][3],nf.format(Math.round(by[c]/tot*1000)/10)+"%"]});
+        rp.push(["","মোট","",num(tot),"১০০%"]);
+        table([{w:.09,al:"c"},{w:.43},{w:.12,al:"r"},{w:.22,al:"r"},{w:.14,al:"r"}],["ক্রম","খাত","সংখ্যা","টাকা","শতাংশ"],rp,true)}
       else{rows.push(["","মোট","",num(tot)]);table([{w:.1,al:"c"},{w:.56},{w:.12,al:"r"},{w:.22,al:"r"}],["ক্রম","খাত","সংখ্যা","টাকা"],rows,true)}
     }
     cats("income","আয়ের বিবরণ (খাতওয়ারি)");cats("expense","ব্যয়ের বিবরণ (খাতওয়ারি)");
+    /* স্বাক্ষর ও সিল */
+    function signs(){
+      need(130);y+=70;
+      var sg=[[org.treasurer||"কোষাধ্যক্ষ / অর্থ সম্পাদক",sgI[0]],["যাচাইকারী",null],[org.approver||"সভাপতি / সম্পাদক",sgI[1]]],SW=86,sw=(CW-SW-3*18)/3;
+      x.save();x.setLineDash([4,3]);x.strokeStyle="#999";x.lineWidth=1;x.beginPath();x.roundRect(M,y-66,SW,76,8);x.stroke();x.restore();
+      text("সিল",M+SW/2,y-24,"center",13,false,"#aaa");
+      sg.forEach(function(g,i){var sx=M+SW+18+i*(sw+18);if(g[1]){var hh=44,ww=Math.min(sw,g[1].width*hh/g[1].height);hh=ww*g[1].height/g[1].width;x.drawImage(g[1],sx+(sw-ww)/2,y-hh-3,ww,hh)}
+        x.strokeStyle="#666";x.lineWidth=1;x.beginPath();x.moveTo(sx,y);x.lineTo(sx+sw,y);x.stroke();font(12,false);var ls=wrap(g[0],sw);ls.forEach(function(l,j){text(l,sx+sw/2,y+16+j*16,"center",12,false,"#444")})});
+      y+=40;
+      if(org.footer){need(30);font(11.5,false);wrap(org.footer,CW).forEach(function(l){y+=16;text(l,PW/2,y,"center",11.5,false,"#666")})}
+    }
+    signs();
+    /* ---- আলাদা পাতা: লেনদেনের তালিকা (ইচ্ছামতো প্রিন্ট) ---- */
+    newPage();
+    if(lgI){var lh2=50,lw2=Math.min(150,lgI.width*lh2/lgI.height);lh2=lw2*lgI.height/lgI.width;x.drawImage(lgI,(PW-lw2)/2,y,lw2,lh2);y+=lh2+4}
+    y+=24;text(org.name||"প্রতিষ্ঠানের নাম",PW/2,y,"center",26,true,G);
+    if(sub){y+=22;text(sub,PW/2,y,"center",13.5,false,"#444")}
+    y+=14;hline(y,3,G);
+    y+=22;text("লেনদেনের তালিকা (রশিদ ও ভাউচার)",M,y,"left",16,true);text("মাস: "+monthLabel(k),PW-M,y,"right",16,true);
+    y+=19;text("আয় "+money(inc)+"  ·  ব্যয় "+money(exp),M,y,"left",12.5,true,"#444");text("প্রস্তুতের তারিখ: "+fmtDate(todayStr()),PW-M,y,"right",12,false,"#555");
+    y+=9;hline(y,1,"#999");y-=6;
     /* লেনদেন */
-    heading("লেনদেনের তালিকা (রশিদ ও ভাউচার)",110);
+    y+=16;
     var ri=0,rx=0;
     var tr=m.map(function(e,i){
       var ic=e.type==="income";if(ic)ri+=e.amount;else rx+=e.amount;
@@ -2069,13 +2094,7 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     if(!tr.length)table([{w:1}],["এই মাসে কোনো লেনদেন হয়নি।"],[],false);
     else{tr.push(["","","","","মোট",num(ri),num(rx)]);table(TC,TH,tr,true)}
     if(voids){y+=10;need(24);text("এই মাসে বাতিল হয়েছে "+nf.format(voids)+"টি। বাতিল এন্ট্রি হিসাবে ধরা হয়নি।",M,y,"left",12.5,false,"#111");y+=6}
-    /* স্বাক্ষর */
-    need(120);y+=62;
-    var sg=[[org.treasurer||"কোষাধ্যক্ষ / অর্থ সম্পাদক",sgI[0]],["যাচাইকারী",null],[org.approver||"সভাপতি / সম্পাদক",sgI[1]]],sw=(CW-2*24)/3;
-    sg.forEach(function(g,i){var sx=M+i*(sw+24);if(g[1]){var hh=44,ww=Math.min(sw,g[1].width*hh/g[1].height);hh=ww*g[1].height/g[1].width;x.drawImage(g[1],sx+(sw-ww)/2,y-hh-3,ww,hh)}
-      x.strokeStyle="#666";x.lineWidth=1;x.beginPath();x.moveTo(sx,y);x.lineTo(sx+sw,y);x.stroke();font(12,false);var ls=wrap(g[0],sw);ls.forEach(function(l,j){text(l,sx+sw/2,y+16+j*16,"center",12,false,"#444")})});
-    y+=40;
-    if(org.footer){need(30);font(11.5,false);wrap(org.footer,CW).forEach(function(l){y+=16;text(l,PW/2,y,"center",11.5,false,"#666")})}
+    signs();
     /* পৃষ্ঠা নম্বর */
     pages.forEach(function(p,i){x=p.getContext("2d");x.textBaseline="alphabetic";text((org.name||"")+" · "+monthLabel(k),M,PH-M+6,"left",10.5,false,"#888");text("পৃষ্ঠা "+nf.format(i+1)+" / "+nf.format(pages.length),PW-M,PH-M+6,"right",10.5,false,"#888")});
     /* পিডিএফ */
