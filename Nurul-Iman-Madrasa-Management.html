@@ -817,6 +817,25 @@ h1::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:5px;
 .psl .pi th{background:#d6ead9;font-weight:800}.psl th,.psl td{border-color:#7ea892}
 .psl tr.rtot td{background:#bfe3cf;font-size:16px;color:#08452d}.psl tr.rdu td{background:#f8d2cd}
 .psl tr:nth-child(even) td{background:#f1f8f4}
+
+/* V51 */
+.fin .fh h1,.pg .pgh2 h1{background:none!important;color:#0b3d2b!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-shadow:none!important;padding:0 0 6px!important;margin:2px 0 0!important;font-size:40px!important;border-bottom:3px double #b8892b!important}
+.pg .pgh2 h1{font-size:30px!important}
+.fin .fh p,.pg .pgh2 .pgad{background:none!important;border:0!important;padding:0!important;margin-top:6px!important;color:#4b5b53!important;font-size:14px}
+.fin .fnt tr.eg td{background:#a85410!important;color:#fff!important;text-align:left;padding:3px 8px;font-size:14px}
+.fin .fnt tr.eg:nth-of-type(n)+0 td{background:#c9701f!important}
+.fin .fnt tr.es td{background:#f8cf9c!important;color:#7a3a05;font-size:14.5px}
+.pg .pgtb td,.pg .pgtb th{padding:2px 6px!important;font-size:12px!important;line-height:1.25!important}
+.pg .pgtb tfoot td{font-size:12.5px!important}
+
+.fin .fh h1,.pg .pgh2 h1{display:table!important;margin:2px auto 0!important;border-left:0!important}
+.fin .fh p,.pg .pgh2 .pgad{display:block!important;text-align:center}
+.fin .fcols .fnt tbody tr.eg td{background:#c9701f!important;color:#fff!important}
+
+.fin .fcols>div:last-child .fnt tbody tr.eg:nth-child(n):not(.ft) td{background:#c9701f!important;color:#fff!important}
+.fin .fh h1::before,.pg .pgh2 h1::before,.fin .fh h1::after,.pg .pgh2 h1::after{display:none!important;content:none!important}
+.fin .fh,.pg .pgh2{border-left:0!important}
+.fin .fh h1,.pg .pgh2 h1{border-left:0!important;border-image:none!important;outline:0!important}
 </style>
 
 <header class="top">
@@ -1563,13 +1582,19 @@ function monthlyPages(k){
   var cmp=function(l,v,c){return '<div class="pgb"><span>'+l+'</span><i><u style="width:'+(v/mx*100)+'%;background:'+c+'"></u></i><b>'+money(v)+'</b></div>'};
   pages.push(function(n,N){
     var st=S.settings,pack=function(m,lab){var ks=Object.keys(m).filter(function(x){return m[x]>0}).sort(function(a,b){return m[b]-m[a]}),rows=ks.map(function(x){var g=x.indexOf(' — ');return {l:lab&&g>0&&x.slice(0,g)==='বোর্ডিং'?x.slice(g+3)+' (বোর্ডিং)':(g>0?x.slice(g+3):x),v:m[x]}});if(rows.length>10){var rest=rows.slice(9);rows=rows.slice(0,9);rows.push({l:'অন্যান্য',v:sum(rest,function(r){return r.v})})}return rows};
-    var ir=pack(d.cat,false),er=pack(d.ex,true),R=Math.max(8,ir.length,er.length);
-    var tb=function(head,rows,tot,totLab){var h='<table class="fnt"><thead><tr><th>'+head+'</th><th class="n">টাকা (৳)</th></tr></thead><tbody>';for(var i=0;i<R;i++){var r=rows[i];h+='<tr><td>'+bn(pad(i+1))+'. '+(r?esc(r.l):'<span class="dots"></span>')+'</td><td class="n">'+(r?nf(r.v):'<span class="dots"></span>')+'</td></tr>'}return h+'<tr class="ft"><td class="n">'+totLab+'</td><td class="n">'+nf(tot)+' / =</td></tr></tbody></table>'};
+    var ir=pack(d.cat,false);
+    var grp=function(g){var m={};Object.keys(d.ex).forEach(function(x){if(x.indexOf(g+' — ')===0)m[x]=d.ex[x]});return pack(m,false)};
+    var br=grp('বোর্ডিং'),gr=grp('সাধারণ'),bt=sum(br,function(r){return r.v}),gt=sum(gr,function(r){return r.v});
+    var ER=[];ER.push({h:'বোর্ডিং খাতের খরচ'});br.forEach(function(r){ER.push(r)});if(!br.length)ER.push({l:'—',v:0,z:1});ER.push({sub:'বোর্ডিং খাতের মোট:',v:bt});
+    ER.push({h:'সাধারণ খাতের খরচ'});gr.forEach(function(r){ER.push(r)});if(!gr.length)ER.push({l:'—',v:0,z:1});ER.push({sub:'সাধারণ খাতের মোট:',v:gt});
+    var R=Math.max(ER.length,ir.length+1);
+    var tbI=function(){var h='<table class="fnt"><thead><tr><th>আয়ের বিবরণ (বাবদ)</th><th class="n">টাকা (৳)</th></tr></thead><tbody>';for(var i=0;i<R;i++){var r=ir[i];h+='<tr><td>'+(r?bn(pad(i+1))+'. '+esc(r.l):'<span class="dots"></span>')+'</td><td class="n">'+(r?nf(r.v):'<span class="dots"></span>')+'</td></tr>'}return h+'<tr class="ft"><td class="n">সর্বমোট আয়:</td><td class="n">'+nf(d.inc)+' / =</td></tr></tbody></table>'};
+    var tbE=function(){var h='<table class="fnt"><thead><tr><th>ব্যয়ের বিবরণ (বাবদ)</th><th class="n">টাকা (৳)</th></tr></thead><tbody>',c=0;for(var i=0;i<R;i++){var r=ER[i];if(!r)h+='<tr><td><span class="dots"></span></td><td class="n"><span class="dots"></span></td></tr>';else if(r.h)h+='<tr class="eg"><td colspan="2">'+r.h+'</td></tr>';else if(r.sub)h+='<tr class="es"><td class="n">'+r.sub+'</td><td class="n">'+nf(r.v)+' / =</td></tr>';else{c++;h+='<tr><td>'+(r.z?'—':bn(pad(c))+'. '+esc(r.l))+'</td><td class="n">'+(r.z?'':nf(r.v))+'</td></tr>'}}return h+'<tr class="ft"><td class="n">সর্বমোট ব্যয় (বোর্ডিং + সাধারণ):</td><td class="n">'+nf(d.exp)+' / =</td></tr></tbody></table>'};
     var sm=[['চলতি মাসের সর্বমোট আয়',d.inc],['চলতি মাসের সর্বমোট ব্যয়',d.exp],['নিট '+(net<0?'ঘাটতি':'লাভ / উদ্বৃত্ত')+' (আয় – ব্যয়)',Math.abs(net)],['পূর্বের জের (আগের মাস পর্যন্ত জমা)',d.opening],['মাস শেষে মোট জমা (জের + নিট)',d.opening+net],['ছাত্রদের বেতন-খোরাকী বকেয়া (চলতি মাস)',d.due]];
     return '<div class="fh"><div class="forn"><i></i><s>✦</s><i></i></div><h1>'+esc(st.org)+'</h1><div class="forn2"><i></i></div><p>'+esc(st.address||'')+'</p></div>'+
     '<div class="ftl"><b>মাসিক আর্থিক প্রতিবেদন</b><u></u></div>'+
     '<div class="fml">প্রতিবেদনের মাস: <b>'+mLabel(k)+'</b> &nbsp;|&nbsp; তারিখ: <b>'+fmtDate(todayISO())+'</b></div>'+
-    '<div class="fcols"><div>'+tb('আয়ের বিবরণ (বাবদ)',ir,d.inc,'সর্বমোট আয়:')+'</div><div>'+tb('ব্যয়ের বিবরণ (বাবদ)',er,d.exp,'সর্বমোট ব্যয়:')+'</div></div>'+
+    '<div class="fcols"><div>'+tbI()+'</div><div>'+tbE()+'</div></div>'+
     '<table class="fnt fsum"><thead><tr><th colspan="2">মোট বিস্তারিত হিসাব (লাভ ও জমার অবস্থা)</th></tr></thead><tbody>'+sm.map(function(x,i){return '<tr><td>'+bn(pad(i+1))+'. '+x[0]+'</td><td class="n">'+(x[1]?nf(x[1]):'০')+' / =</td></tr>'}).join('')+'</tbody></table>'+
     '<div class="fsg"><span>প্রস্তুতকারীর স্বাক্ষর: <i></i></span><span>মুহতামিম / পরিচালকের স্বাক্ষর: <i></i></span></div>'});
   var chunk=function(a){var o=[];for(var i=0;i<a.length;i+=PDF_ROWS)o.push(a.slice(i,i+PDF_ROWS));return o};
