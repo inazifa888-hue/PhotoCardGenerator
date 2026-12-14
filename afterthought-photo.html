@@ -409,7 +409,7 @@ input[type=range], .chk input { accent-color: var(--gn); }
         <div id="slotImgBox" hidden>
           <div class="rowx"><input type="file" id="slotFile" accept="image/*" aria-label="আপনার লোগোর ছবি"></div>
           <div class="rowx"><span class="lbl">আকার</span><input type="range" id="slotSz" min="40" max="200" value="90" style="flex:1" aria-label="লোগোর উচ্চতা"><span class="lbl" id="slotSzV">৯০</span></div>
-          <div class="rowx"><button type="button" class="ghost" id="slotClear">লোগো সরান</button></div>
+          <div class="rowx"><button type="button" class="ghost" id="slotClear">লোগো সরান</button><span id="slotSt" class="hint" role="status"></span></div>
           <div class="hint">ছবি যেমন আছে তেমনই বসবে, কাটা হবে না। একবার দিলে এই ফোনের ব্রাউজারে সেভ থাকবে, নতুন ছবি দিলে বদলে যাবে। স্বচ্ছ (PNG) হলে সবচেয়ে ভালো দেখায়।</div>
         </div>
       </div>
@@ -664,11 +664,14 @@ input[type=range], .chk input { accent-color: var(--gn); }
 
   ["slotMode", "slotSz"].forEach(function (id) { $(id).addEventListener("input", function () { $("slotSzV").textContent = $("slotSz").value; $("slotImgBox").hidden = $("slotMode").value !== "img"; schedule(); }); $(id).addEventListener("change", function () { $("slotImgBox").hidden = $("slotMode").value !== "img"; schedule(); }); });
   var SK = "pc-slot-v1";
+  function slotStatus(ok, txt) { var el = $("slotSt"); if (el) { el.textContent = txt; el.style.color = ok ? "#0f6a37" : "#b00020"; } }
   function slotSave() {
     try {
       var o = { mode: $("slotMode").value, sz: $("slotSz").value, brand: $("brand").value, logo: SLOT_DATA || "" };
       localStorage.setItem(SK, JSON.stringify(o));
-    } catch (e) { $("msg").textContent = "লোগো সেভ করা গেল না (ব্রাউজারের জায়গা কম বা প্রাইভেট মোড)।"; }
+      if (localStorage.getItem(SK) !== JSON.stringify(o)) throw 0;
+      slotStatus(true, SLOT_DATA ? "✓ লোগো সেভ হয়েছে — পরেরবার খুললেও থাকবে" : "✓ সেটিংস সেভ হয়েছে");
+    } catch (e) { slotStatus(false, "✗ এই পেজে সেভ হচ্ছে না। claude.ai-তে নয়, আপনার GitHub লিংকে খুলে ব্যবহার করুন।"); }
   }
   var SLOT_DATA = "";
   function slotSet(dataUrl, then) { var im = new Image(); im.onload = function () { SLOT = im; SLOT_DATA = dataUrl; schedule(); if (then) then(); }; im.src = dataUrl; }
@@ -685,8 +688,9 @@ input[type=range], .chk input { accent-color: var(--gn); }
     im.src = u;
   });
   $("slotClear").addEventListener("click", function () { SLOT = null; SLOT_DATA = ""; $("slotFile").value = ""; schedule(); slotSave(); });
-  ["slotMode", "slotSz"].forEach(function (id) { $(id).addEventListener("change", slotSave); });
-  $("brand").addEventListener("change", slotSave);
+  ["slotMode", "slotSz"].forEach(function (id) { $(id).addEventListener("change", slotSave); $(id).addEventListener("input", slotSave); });
+  $("brand").addEventListener("input", slotSave); $("brand").addEventListener("change", slotSave);
+  try { localStorage.setItem(SK + "-t", "1"); localStorage.removeItem(SK + "-t"); } catch (e) { slotStatus(false, "✗ এই পেজে সেভ কাজ করবে না। GitHub লিংকে খুলে ব্যবহার করুন।"); }
   try {   // আগের সেভ করা লোগো ও সেটিংস ফিরিয়ে আনা
     var sv = JSON.parse(localStorage.getItem(SK) || "null");
     if (sv) {
