@@ -346,6 +346,7 @@ input[type=range], .chk input { accent-color: var(--gn); }
           <label class="chk"><input type="radio" name="subpos" value="above"> উপরে</label>
           <input type="range" id="subOff" min="-200" max="200" step="2" value="0" aria-label="ছোট লেখা উপর-নিচ" style="flex:1;min-width:90px">
         </div>
+        <div class="rowx"><span class="lbl">ছোট লেখার আকার</span><input type="range" id="subSz" min="20" max="64" step="2" value="34" aria-label="ছোট লেখার আকার" style="flex:1;min-width:90px"><span class="lbl" id="subSzV">৩৪</span></div>
       </div>
 
 
@@ -663,6 +664,7 @@ input[type=range], .chk input { accent-color: var(--gn); }
     });
   });
 
+  $("subSz").addEventListener("input", function () { $("subSzV").textContent = bn($("subSz").value); });
   ["slotMode", "slotSz"].forEach(function (id) { $(id).addEventListener("input", function () { $("slotSzV").textContent = $("slotSz").value; $("slotImgBox").hidden = $("slotMode").value !== "img"; schedule(); }); $(id).addEventListener("change", function () { $("slotImgBox").hidden = $("slotMode").value !== "img"; schedule(); }); });
   var SK = "pc-slot-v1";
   function slotStatus(ok, txt) { var el = $("slotSt"); if (el) { el.textContent = txt; el.style.color = ok ? "#0f6a37" : "#b00020"; } }
@@ -711,7 +713,7 @@ input[type=range], .chk input { accent-color: var(--gn); }
       t.scrollIntoView({ block: "center", behavior: "smooth" }); try { t.focus({ preventScroll: true }); } catch (x) {}
     }
   });
-  ["autoFit", "pz", "px", "py", "subOff", "headline", "source", "brand", "note", "credit", "bw", "bc", "sub", "autoSize", "sizeRange"].forEach(function (id) { $(id).addEventListener("input", schedule); $(id).addEventListener("change", schedule); });
+  ["autoFit", "pz", "px", "py", "subOff", "subSz", "headline", "source", "brand", "note", "credit", "bw", "bc", "sub", "autoSize", "sizeRange"].forEach(function (id) { $(id).addEventListener("input", schedule); $(id).addEventListener("change", schedule); });
   document.querySelectorAll('input[name="subpos"]').forEach(function (r) { r.addEventListener("change", schedule); });
 
   // text colors: untouched pickers follow the theme, touched ones keep the viewer's choice
@@ -1332,6 +1334,8 @@ input[type=range], .chk input { accent-color: var(--gn); }
   }
   $("hfont").addEventListener("change", function () { checkHeadFont().then(schedule, schedule); });
 
+  function SUBSZ() { return parseInt($("subSz").value, 10) || 34; }
+  function SUBLH() { return Math.round(SUBSZ() * 1.35); }
   function subFont(px) { return "700 " + px + "px 'BornomalaEmbed', 'Hind Siliguri', sans-serif"; }
   function subAbove() { return document.querySelector('input[name="subpos"]:checked').value === "above"; }
   function pushOut() {
@@ -1391,8 +1395,8 @@ input[type=range], .chk input { accent-color: var(--gn); }
     var X = 70, W = S - 140, blockBottom = 1124, size = 92, lines, lh;
     var words = toWords(parseRuns(head));
     var sub = $("sub").value.trim(), subLines = [];
-    if (sub) { ctx.font = subFont(34); subLines = wrapWords(toWords(parseRuns(sub)), W).slice(0, 2); }
-    var subH = subLines.length ? subLines.length * 46 + 12 : 0;
+    if (sub) { ctx.font = subFont(SUBSZ()); subLines = wrapWords(toWords(parseRuns(sub)), W).slice(0, 2); }
+    var subH = subLines.length ? subLines.length * SUBLH() + 12 : 0;
     var above = subAbove(), subOff = parseInt($("subOff").value, 10) || 0;
     var availH = blockBottom - 640 - subH;
     var auto = $("autoSize").checked, manual = parseInt($("sizeRange").value, 10) || 76;
@@ -1433,9 +1437,9 @@ input[type=range], .chk input { accent-color: var(--gn); }
     });
     ctx.restore();
     if (subLines.length) {
-      ctx.font = subFont(34); ctx.fillStyle = base; ctx.globalAlpha = 0.95;
+      ctx.font = subFont(SUBSZ()); ctx.fillStyle = base; ctx.globalAlpha = 0.95;
       var sy0 = (above ? headTop - subH : blockBottom - subH) + 42 + subOff;
-      subLines.forEach(function (ln, i) { drawRunLine(ln, X, sy0 + i * 46, base); });
+      subLines.forEach(function (ln, i) { drawRunLine(ln, X, sy0 + i * SUBLH(), base); });
       ctx.globalAlpha = 1;
     }
 
@@ -1588,12 +1592,20 @@ input[type=range], .chk input { accent-color: var(--gn); }
     // শিরোনাম: অটো-ফিট, রঙিন শব্দসহ
     var X = 90, W = 900, top = 724, maxH = 286, size = 96, lh, lines, words = toWords(parseRuns(head)), auto = $("autoSize").checked, manual = parseInt($("sizeRange").value, 10) || 62;
     ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
-    if (auto) { for (; size >= 30; size -= 2) { ctx.font = headFont(size); lh = Math.round(size * 1.25); lines = wrapWords(words, W); if (lines.length * lh <= maxH) break; } $("sizeRange").value = size; }
+    var sub = $("sub").value.trim(), subLines = [], sz = SUBSZ(), sLH = SUBLH();   // শিরোনামের নিচের/ওপরের ছোট লেখা
+    if (sub) { ctx.font = subFont(sz); subLines = wrapWords(toWords(parseRuns(sub)), W).slice(0, 2); }
+    var subBlock = subLines.length ? subLines.length * sLH + 8 : 0, above = subAbove(), subOff = parseInt($("subOff").value, 10) || 0;
+    if (auto) { for (; size >= 30; size -= 2) { ctx.font = headFont(size); lh = Math.round(size * 1.25); lines = wrapWords(words, W); if (lines.length * lh <= maxH - subBlock) break; } $("sizeRange").value = size; }
     else { size = manual; ctx.font = headFont(size); lh = Math.round(size * 1.25); lines = wrapWords(words, W); }
     $("sizeVal").textContent = bn(size) + " পিক্সেল";
     var base = $("cHead").value && touched.cHead ? $("cHead").value : "#111111", spW = ctx.measureText(" ").width;
-    var y0 = top + 6 + size * 0.95;
+    var y0 = top + 6 + (above ? subBlock : 0) + size * 0.95;
     lines.forEach(function (ln, i) { var x = X + (W - lineWidth(ln)) / 2, y = y0 + i * lh; ln.forEach(function (w) { w.forEach(function (r) { ctx.fillStyle = r.c || base; ctx.fillText(r.t, x, y); x += ctx.measureText(r.t).width; }); x += spW; }); });
+    if (subLines.length) {
+      var sy = (above ? top + 6 + sz : y0 + (lines.length - 1) * lh + 10 + sz) + subOff;
+      ctx.font = subFont(sz);
+      subLines.forEach(function (ln, i) { drawRunLine(ln, X + (W - lineWidth(ln)) / 2, sy + i * sLH, "#2a2f2d"); });
+    }
     // ফুটার
     var fg = ctx.createLinearGradient(0, 1018, 0, 1080); fg.addColorStop(0, "#0c8660"); fg.addColorStop(1, "#004a35");
     ctx.fillStyle = fg; ctx.fillRect(0, 1018, S, 62); ctx.fillStyle = "#d4152e"; ctx.fillRect(0, 1018, S, 5);
@@ -1734,9 +1746,9 @@ input[type=range], .chk input { accent-color: var(--gn); }
     // headline, auto-sized to fit
     var X = 60, W = S - 120, top = lineY + 42, maxH = 994 - top, size = 76, lines, lh;
     var words = toWords(parseRuns(head));
-    var sub = $("sub").value.trim(), subLines = [], subLH = 46;
+    var sub = $("sub").value.trim(), subLines = [], subLH = SUBLH();
     if (sub) {
-      ctx.font = subFont(34);
+      ctx.font = subFont(SUBSZ());
       subLines = wrapWords(toWords(parseRuns(sub)), W).slice(0, 2);
     }
     var subBlock = subLines.length ? subLines.length * subLH + 14 : 0;
@@ -1780,9 +1792,9 @@ input[type=range], .chk input { accent-color: var(--gn); }
     if (subLines.length) {
       var yLast = top + size + (lines.length - 1) * lh - 6 + (above ? subBlock : 0);
       var sy = (above ? top + 34 : yLast + 50) + subOff;
-      ctx.font = subFont(34);
+      ctx.font = subFont(SUBSZ());
       ctx.fillStyle = base; ctx.globalAlpha = 0.95;
-      subLines.forEach(function (ln, i) { ctx.font = subFont(34); drawRunLine(ln, X + (W - lineWidth(ln)) / 2, sy + i * subLH, base, readable); });
+      subLines.forEach(function (ln, i) { ctx.font = subFont(SUBSZ()); drawRunLine(ln, X + (W - lineWidth(ln)) / 2, sy + i * subLH, base, readable); });
       ctx.globalAlpha = 1;
     }
 
