@@ -836,6 +836,41 @@ h1::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:5px;
 .fin .fh h1::before,.pg .pgh2 h1::before,.fin .fh h1::after,.pg .pgh2 h1::after{display:none!important;content:none!important}
 .fin .fh,.pg .pgh2{border-left:0!important}
 .fin .fh h1,.pg .pgh2 h1{border-left:0!important;border-image:none!important;outline:0!important}
+
+/* V52 compact */
+.fin{padding-top:22px!important}
+.fin .fh{margin:0 0 8px!important;padding:0!important;text-align:center}
+.fin .fh h1{font-size:34px!important;padding:0 0 3px!important;margin:0 auto!important;line-height:1.2!important}
+.fin .fh2{margin-top:5px;font-size:16px;font-weight:700;color:#0b3d2b;background:#eef6f1;border:1px solid #b9d3c4;border-radius:8px;padding:4px 8px}
+.fin .fcols{margin:0 0 8px!important}
+.fin .fnt th,.fin .fnt td{padding:2px 8px!important;font-size:13.5px!important;line-height:1.3!important}
+.fin .fnt tr.ft td,.fin .fnt tr.es td,.fin .fnt tr.eg td{font-size:13.5px!important}
+.fin .fnt .dots{height:12px}
+.fin .fstrip{width:100%;margin:0 0 8px;table-layout:fixed}
+.fin .fstrip td{text-align:center!important;font-size:13px!important;padding:4px 6px!important}
+.fin .fstrip td b{display:block;font-size:19px;margin-top:1px}
+.fin .fstrip td.a{background:#bfe3cf!important;color:#08452d}.fin .fstrip td.e{background:#f8cf9c!important;color:#7a3a05}
+.fin .fstrip td.n3{background:#d6e4f8!important;color:#17335f}.fin .fstrip td.d{background:#f8d2cd!important;color:#b3261e}
+.fin .fsum{width:70%;margin:0 auto}
+.fin .fsum tbody tr td{background:#eaf0fa!important}.fin .fsum tbody tr:nth-child(even) td{background:#fff!important}
+.fin .fsum tbody tr td.n{color:#17335f!important;font-size:14px!important}
+.fin .fsg{margin-top:26px!important}
+
+/* V53 paid/due */
+.pg .pgcols{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.pg .pgcols>div{min-width:0}
+.pg .ph{margin:0 0 4px;padding:3px 8px;border-radius:6px;font-size:14px;font-weight:800;color:#fff}
+.pg .ph.ok{background:linear-gradient(180deg,#1d9163,#0b5a3b)}.pg .ph.no{background:linear-gradient(180deg,#d4483f,#a3231b)}
+.pg .pgt2{width:100%;table-layout:fixed}
+.pg .pgt2 th,.pg .pgt2 td{padding:1px 4px!important;font-size:11px!important;line-height:1.25!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pg .pgt2 th:nth-child(1){width:62px}.pg .pgt2 th:nth-child(2){width:30px}.pg .pgt2 th:nth-child(4){width:56px}
+.pg .pgt3 th:nth-child(1){width:34px}.pg .pgt3 th:nth-child(2){width:auto}.pg .pgt3 th:nth-child(3){width:62px}.pg .pgt3 th:nth-child(4){width:50px}
+.pg .pgt3 thead th{background:#a3231b!important}.pg .pgt3 tbody tr:nth-child(even) td{background:#fbe3e0!important}.pg .pgt3 td.n{color:#a3231b}
+.pg .pgt3 tfoot td{background:#f4b9b3!important;color:#7a120c!important}
+
+.pg .pgt2{min-width:0!important;width:100%!important}
+.pg .pgt2 th:nth-child(1){width:70px}
+.pg .pgt3 th:nth-child(1){width:44px}
 </style>
 
 <header class="top">
@@ -1581,9 +1616,9 @@ function monthlyPages(k){
   var box=function(l,v,c){return '<div class="pgs"><i>'+l+'</i><b style="color:'+(c||'#111')+'">'+v+'</b></div>'};
   var cmp=function(l,v,c){return '<div class="pgb"><span>'+l+'</span><i><u style="width:'+(v/mx*100)+'%;background:'+c+'"></u></i><b>'+money(v)+'</b></div>'};
   pages.push(function(n,N){
-    var st=S.settings,pack=function(m,lab){var ks=Object.keys(m).filter(function(x){return m[x]>0}).sort(function(a,b){return m[b]-m[a]}),rows=ks.map(function(x){var g=x.indexOf(' — ');return {l:lab&&g>0&&x.slice(0,g)==='বোর্ডিং'?x.slice(g+3)+' (বোর্ডিং)':(g>0?x.slice(g+3):x),v:m[x]}});if(rows.length>10){var rest=rows.slice(9);rows=rows.slice(0,9);rows.push({l:'অন্যান্য',v:sum(rest,function(r){return r.v})})}return rows};
+    var st=S.settings,pack=function(m,lab,mx){mx=mx||10;var ks=Object.keys(m).filter(function(x){return m[x]>0}).sort(function(a,b){return m[b]-m[a]}),rows=ks.map(function(x){var g=x.indexOf(' — ');return {l:lab&&g>0&&x.slice(0,g)==='বোর্ডিং'?x.slice(g+3)+' (বোর্ডিং)':(g>0?x.slice(g+3):x),v:m[x]}});if(rows.length>mx){var rest=rows.slice(mx-1);rows=rows.slice(0,mx-1);rows.push({l:'অন্যান্য',v:sum(rest,function(r){return r.v})})}return rows};
     var ir=pack(d.cat,false);
-    var grp=function(g){var m={};Object.keys(d.ex).forEach(function(x){if(x.indexOf(g+' — ')===0)m[x]=d.ex[x]});return pack(m,false)};
+    var grp=function(g){var m={};Object.keys(d.ex).forEach(function(x){if(x.indexOf(g+' — ')===0)m[x]=d.ex[x]});return pack(m,false,8)};
     var br=grp('বোর্ডিং'),gr=grp('সাধারণ'),bt=sum(br,function(r){return r.v}),gt=sum(gr,function(r){return r.v});
     var ER=[];ER.push({h:'বোর্ডিং খাতের খরচ'});br.forEach(function(r){ER.push(r)});if(!br.length)ER.push({l:'—',v:0,z:1});ER.push({sub:'বোর্ডিং খাতের মোট:',v:bt});
     ER.push({h:'সাধারণ খাতের খরচ'});gr.forEach(function(r){ER.push(r)});if(!gr.length)ER.push({l:'—',v:0,z:1});ER.push({sub:'সাধারণ খাতের মোট:',v:gt});
@@ -1591,16 +1626,21 @@ function monthlyPages(k){
     var tbI=function(){var h='<table class="fnt"><thead><tr><th>আয়ের বিবরণ (বাবদ)</th><th class="n">টাকা (৳)</th></tr></thead><tbody>';for(var i=0;i<R;i++){var r=ir[i];h+='<tr><td>'+(r?bn(pad(i+1))+'. '+esc(r.l):'<span class="dots"></span>')+'</td><td class="n">'+(r?nf(r.v):'<span class="dots"></span>')+'</td></tr>'}return h+'<tr class="ft"><td class="n">সর্বমোট আয়:</td><td class="n">'+nf(d.inc)+' / =</td></tr></tbody></table>'};
     var tbE=function(){var h='<table class="fnt"><thead><tr><th>ব্যয়ের বিবরণ (বাবদ)</th><th class="n">টাকা (৳)</th></tr></thead><tbody>',c=0;for(var i=0;i<R;i++){var r=ER[i];if(!r)h+='<tr><td><span class="dots"></span></td><td class="n"><span class="dots"></span></td></tr>';else if(r.h)h+='<tr class="eg"><td colspan="2">'+r.h+'</td></tr>';else if(r.sub)h+='<tr class="es"><td class="n">'+r.sub+'</td><td class="n">'+nf(r.v)+' / =</td></tr>';else{c++;h+='<tr><td>'+(r.z?'—':bn(pad(c))+'. '+esc(r.l))+'</td><td class="n">'+(r.z?'':nf(r.v))+'</td></tr>'}}return h+'<tr class="ft"><td class="n">সর্বমোট ব্যয় (বোর্ডিং + সাধারণ):</td><td class="n">'+nf(d.exp)+' / =</td></tr></tbody></table>'};
     var sm=[['চলতি মাসের সর্বমোট আয়',d.inc],['চলতি মাসের সর্বমোট ব্যয়',d.exp],['নিট '+(net<0?'ঘাটতি':'লাভ / উদ্বৃত্ত')+' (আয় – ব্যয়)',Math.abs(net)],['পূর্বের জের (আগের মাস পর্যন্ত জমা)',d.opening],['মাস শেষে মোট জমা (জের + নিট)',d.opening+net],['ছাত্রদের বেতন-খোরাকী বকেয়া (চলতি মাস)',d.due]];
-    return '<div class="fh"><div class="forn"><i></i><s>✦</s><i></i></div><h1>'+esc(st.org)+'</h1><div class="forn2"><i></i></div><p>'+esc(st.address||'')+'</p></div>'+
-    '<div class="ftl"><b>মাসিক আর্থিক প্রতিবেদন</b><u></u></div>'+
-    '<div class="fml">প্রতিবেদনের মাস: <b>'+mLabel(k)+'</b> &nbsp;|&nbsp; তারিখ: <b>'+fmtDate(todayISO())+'</b></div>'+
-    '<div class="fcols"><div>'+tbI()+'</div><div>'+tbE()+'</div></div>'+
-    '<table class="fnt fsum"><thead><tr><th colspan="2">মোট বিস্তারিত হিসাব (লাভ ও জমার অবস্থা)</th></tr></thead><tbody>'+sm.map(function(x,i){return '<tr><td>'+bn(pad(i+1))+'. '+x[0]+'</td><td class="n">'+(x[1]?nf(x[1]):'০')+' / =</td></tr>'}).join('')+'</tbody></table>'+
+    var sm2=[['পূর্বের জের (আগের মাস পর্যন্ত জমা)',d.opening],['মাস শেষে মোট জমা (জের + নিট)',d.opening+net],['ছাত্রদের বেতন-খোরাকী বকেয়া (চলতি মাস)',d.due]];
+    var strip='<table class="fnt fstrip"><tbody><tr><td class="a">মোট আয়<b>'+(d.inc?nf(d.inc):'০')+' / =</b></td><td class="e">মোট ব্যয়<b>'+(d.exp?nf(d.exp):'০')+' / =</b></td><td class="n3">নিট '+(net<0?'ঘাটতি':'উদ্বৃত্ত')+'<b>'+nf(Math.abs(net))+' / =</b></td><td class="d">ছাত্রদের বকেয়া<b>'+(d.due?nf(d.due):'০')+' / =</b></td></tr></tbody></table>';
+    return '<div class="fh"><h1>'+esc(st.org)+'</h1><div class="fh2">আয়-ব্যয়ের হিসাব &nbsp;·&nbsp; মাসিক প্রতিবেদন &nbsp;·&nbsp; মাস: <b>'+mLabel(k)+'</b> &nbsp;·&nbsp; তারিখ: <b>'+fmtDate(todayISO())+'</b></div></div>'+
+    '<div class="fcols"><div>'+tbI()+'</div><div>'+tbE()+'</div></div>'+strip+
+    '<table class="fnt fsum"><tbody>'+sm2.map(function(x,i){return '<tr><td>'+bn(pad(i+1))+'. '+x[0]+'</td><td class="n">'+(x[1]?nf(x[1]):'০')+' / =</td></tr>'}).join('')+'</tbody></table>'+
     '<div class="fsg"><span>প্রস্তুতকারীর স্বাক্ষর: <i></i></span><span>মুহতামিম / পরিচালকের স্বাক্ষর: <i></i></span></div>'});
   var chunk=function(a){var o=[];for(var i=0;i<a.length;i+=PDF_ROWS)o.push(a.slice(i,i+PDF_ROWS));return o};
-  var rch=chunk(d.rs),vch=chunk(d.vs);
-  rch.forEach(function(rows,ci){var last=ci===rch.length-1;pages.push(function(n,N){return pgHead('আয়ের রশিদ'+(rch.length>1?' ('+bn(ci+1)+')':''),mLabel(k))+
-    '<table class="pgtb"><thead><tr><th>তারিখ</th><th>রশিদ নং</th><th>শিক্ষার্থী</th><th class="n">মোট</th><th class="n">পরিশোধ</th><th class="n">বাকী</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+fmtDate(r.date)+'</td><td>'+esc(bn(r.no))+'</td><td>'+esc(r.name)+'</td><td class="n">'+money(r.total)+'</td><td class="n">'+money(r.paid)+'</td><td class="n">'+money(r.due)+'</td></tr>'}).join('')+'</tbody>'+(last?'<tfoot><tr><td colspan="3">মোট</td><td class="n">'+money(sum(d.rs,function(r){return r.total}))+'</td><td class="n">'+money(d.inc)+'</td><td class="n">'+money(sum(d.rs,function(r){return r.due}))+'</td></tr></tfoot>':'')+'</table>'+pgFoot(n,N)})});
+  var PER=36,dl=dueRows(k).filter(function(x){return x.due>0}).sort(function(x,y){return byId(x.s,y.s)});
+  var rch=[],dch=[],np=Math.max(1,Math.ceil(d.rs.length/PER),Math.ceil(dl.length/PER));
+  for(var q=0;q<np;q++){rch.push(d.rs.slice(q*PER,q*PER+PER));dch.push(dl.slice(q*PER,q*PER+PER))}
+  var totDue=sum(dl,function(x){return x.due});
+  for(var ci=0;ci<np;ci++)(function(ci){var last=ci===np-1,rows=rch[ci],drs=dch[ci];pages.push(function(n,N){
+    var L='<table class="pgtb pgt2"><thead><tr><th>তারিখ</th><th>নং</th><th>শিক্ষার্থী</th><th class="n">পরিশোধ</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+fmtDate(r.date)+'</td><td>'+esc(bn(r.no))+'</td><td>'+esc(r.name)+'</td><td class="n">'+nf(r.paid)+'</td></tr>'}).join('')+(rows.length?'':'<tr><td colspan="4">—</td></tr>')+'</tbody>'+(last?'<tfoot><tr><td colspan="3">মোট আদায় ('+bn(d.rs.length)+' জন)</td><td class="n">'+nf(d.inc)+'</td></tr></tfoot>':'')+'</table>';
+    var Rt='<table class="pgtb pgt2 pgt3"><thead><tr><th>আইডি</th><th>শিক্ষার্থী</th><th>শ্রেণী</th><th class="n">বকেয়া</th></tr></thead><tbody>'+drs.map(function(x){return '<tr><td>'+esc(bn(x.s.idNo||''))+'</td><td>'+esc(x.s.name)+'</td><td>'+esc(x.s.cls||'')+'</td><td class="n">'+nf(x.due)+'</td></tr>'}).join('')+(drs.length?'':'<tr><td colspan="4">—</td></tr>')+'</tbody>'+(last?'<tfoot><tr><td colspan="3">মোট বকেয়া ('+bn(dl.length)+' জন)</td><td class="n">'+nf(totDue)+'</td></tr></tfoot>':'')+'</table>';
+    return pgHead('আদায় ও বকেয়ার তালিকা'+(np>1?' ('+bn(ci+1)+')':''),mLabel(k))+'<div class="pgcols"><div><h4 class="ph ok">✔ বেতন আদায় হয়েছে</h4>'+L+'</div><div><h4 class="ph no">✘ বেতন বকেয়া আছে</h4>'+Rt+'</div></div>'+pgFoot(n,N)})})(ci);
   var N=pages.length;
   return pages.map(function(f,i){var last=i===N-1;return '<div class="pg'+(i===0?' fin':'')+'">'+f(i+1,N)+(last&&i>0?'<div class="pgsg"><span>প্রস্তুতকারক</span><span>হিসাবরক্ষক</span><span>অধ্যক্ষ / মুহতামিম</span></div>':'')+'</div>'});
 }
