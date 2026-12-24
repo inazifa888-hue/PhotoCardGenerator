@@ -1987,8 +1987,8 @@ function exCalc(ex,cls){
   var subs=exSubs(ex,cls),pp=num(S.settings.passPct)||33,full=sum(subs,function(x){return num(x.f)});
   var L=S.students.filter(function(s){return !s.left&&s.cls===cls}).sort(byId).map(function(s){
     var m=(ex.marks&&ex.marks[s.id])||{},got=subs.map(function(x){var v=m[x.n];return (v===undefined||v==='')?null:num(v)});
-    var tot=sum(got,function(v){return v||0}),pct=full?tot/full*100:0,fail=subs.some(function(x,i){return (got[i]||0)<num(x.f)*pp/100});
-    return {s:s,got:got,tot:tot,pct:pct,fail:fail,grade:fail?gradeOf(0):gradeOf(pct),res:fail?'অনুত্তীর্ণ':'উত্তীর্ণ',rank:''}});
+    var tot=sum(got,function(v){return v||0}),pct=full?tot/full*100:0,fail=subs.some(function(x,i){return got[i]!==null&&got[i]<num(x.f)*pp/100});
+    return {s:s,got:got,tot:tot,pct:pct,fail:fail,grade:gradeOf(pct),res:fail?'অনুত্তীর্ণ':'উত্তীর্ণ',rank:''}});
   var ok=L.filter(function(r){return !r.fail}).sort(function(a,b){return b.tot-a.tot});ok.forEach(function(r,i){r.rank=i&&ok[i-1].tot===r.tot?ok[i-1].rank:i+1});
   return {subs:subs,full:full,rows:L,pp:pp}}
 function exTitle(ex){return ex.name+(ex.year?' '+bn(ex.year):'')}
@@ -2006,7 +2006,7 @@ VIEW.exam=function(){
   var tab=ui.exTab||'subs',cls=exCls(),tabs='<div class="seg" id="extabs">'+[['subs','বিষয়'],['marks','নম্বর'],['print','প্রবেশপত্র / ফলাফল']].map(function(x){return '<button data-t="'+x[0]+'" class="'+(tab===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
   var sl0=exSelList(),all0=exClassList(),cmulti='<div style="min-width:220px;position:relative"><label>শ্রেণী (একাধিক বাছা যাবে)</label><details id="exdd" class="exdd"><summary>'+(sl0.length===all0.length&&all0.length>1?'সব শ্রেণী':sl0.length?esc(sl0.join(', ')):'কোনো শ্রেণী বাছা নেই')+'</summary><div class="exddp"><label class="exdda"><input type="checkbox" id="exall"'+(sl0.length===all0.length?' checked':'')+'> <b>সব শ্রেণী</b></label>'+all0.map(function(c){return '<label><input type="checkbox" class="exck" value="'+esc(c)+'"'+(sl0.indexOf(c)>=0?' checked':'')+'> '+esc(c)+'</label>'}).join('')+'</div></details></div>';
   var csel='<div style="min-width:170px"><label for="excls">শ্রেণী</label><select id="excls">'+exClassList().map(function(c){return '<option'+(c===cls?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select></div>';
-  var head='<div class="bar"><div><a href="#exam" class="backl" data-act="exback" style="display:inline-block;margin:0">← সব পরীক্ষা</a><h1>📁 '+esc(exTitle(ex))+'</h1></div>'+(RO?'':'<button class="btn danger sm" data-act="exdel">মুছুন</button>')+'</div>'+tabs+'<div class="row" style="margin:10px 0;align-items:flex-end">'+((ui.exTab==='print')?cmulti:csel)+'</div>';
+  var head='<div class="bar"><div><a href="#exam" class="backl" data-act="exback" style="display:inline-block;margin:0">← সব পরীক্ষা</a><h1>📁 '+esc(exTitle(ex))+'</h1></div>'+(RO?'':'<button class="btn danger sm" data-act="exdel">মুছুন</button>')+'</div>'+tabs+'<div class="row" style="margin:10px 0;align-items:flex-end">'+((ui.exTab==='print')?cmulti:csel+'<div style="font-size:12px;color:var(--muted);align-self:center;flex:1;min-width:160px">একাধিক শ্রেণী একসাথে বাছতে ওপরের <b>প্রবেশপত্র / ফলাফল</b> ট্যাবে যান</div>')+'</div>'+((ui.exTab==='print')?'<div style="font-size:11px;color:var(--muted);margin-bottom:6px">সংস্করণ V71 · একাধিক শ্রেণী বাছাই চালু</div>':'');
   var body='';
   if(tab==='subs'){
     var cur=exSubs(ex,cls).map(function(x){return x.n+','+x.f}).join('\n')||SUBS_DEF;
