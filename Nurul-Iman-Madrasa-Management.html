@@ -1000,6 +1000,25 @@ h1::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:5px;
 .extb input.exm{width:38px!important;height:30px;font-size:12.5px!important;padding:0!important}
 .extb th,.extb td{padding-left:1px!important;padding-right:1px!important}
 .extb th.n{font-size:9.5px}}
+.exdd{border:1px solid var(--line,#ddd);border-radius:10px;background:var(--surface,#fff);padding:0}
+.exdd summary{padding:9px 12px;cursor:pointer;font-size:14px;list-style:none}
+.exdd summary::after{content:' ▾';float:right}
+.exddp{display:flex;flex-direction:column;gap:2px;padding:6px 8px 8px;border-top:1px solid var(--line,#eee);max-height:260px;overflow:auto}
+.exddp label{display:flex;align-items:center;gap:7px;padding:5px 4px;font-size:14px;margin:0}
+.exdda{border-bottom:1px dashed var(--line,#ddd);margin-bottom:3px}
+.exddp label{justify-content:flex-start!important;text-align:left;width:100%}
+.exddp input[type=checkbox]{width:18px!important;height:18px;flex:none;margin:0;padding:0;order:0}
+.exdd{max-width:300px}
+.exfgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;margin-top:14px}
+.exfold{position:relative;cursor:pointer;padding-top:11px;min-width:0}
+.exft{position:absolute;left:0;top:0;width:54px;height:13px;background:var(--brand);border-radius:8px 8px 0 0}
+.exfb{position:relative;display:flex;align-items:center;gap:8px;background:var(--brand-soft);border:1.5px solid var(--brand);border-radius:0 10px 10px 10px;padding:8px 9px;min-height:50px}
+.exfold:hover .exfb{filter:brightness(.97);transform:translateY(-1px)}
+.exfold .stx{display:flex;flex-direction:column;gap:1px;min-width:0}
+.exfold .stx b{font-size:14px;color:var(--brand);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exfold .stx span{font-size:11px;color:var(--muted,#667);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exfb svg{flex:none;width:22px;height:22px}
+.exfb svg path{fill:var(--brand)!important;stroke:var(--brand)!important}
 </style>
 
 <header class="top">
@@ -1982,11 +2001,12 @@ VIEW.exam=function(){
     var L=exList().slice().reverse();
     return '<div class="bar"><div><h1>পরীক্ষা</h1></div></div>'+
     (RO?'':'<div class="panel"><h2>নতুন পরীক্ষা</h2><div class="f"><div class="full"><label for="exn">পরীক্ষার নাম</label><input id="exn" placeholder="যেমন: বার্ষিক পরীক্ষা"></div><div><label for="exy">সাল</label><input id="exy" inputmode="numeric" value="'+new Date().getFullYear()+'"></div><div><label for="exd">শুরুর তারিখ</label><input id="exd" type="date"></div><div><label for="ext">সময়</label><input id="ext" placeholder="সকাল ৯:০০"></div></div><div class="row" style="margin-top:10px"><button class="btn" data-act="exnew">+ পরীক্ষা তৈরি করুন</button></div></div>')+
-    '<div class="stgrid" style="margin-top:12px">'+(L.length?L.map(function(e){return '<div class="stc2" data-act="exopen" data-id="'+e.id+'" role="button" tabindex="0"><span class="stx"><b>'+esc(exTitle(e))+'</b><span>'+(e.date?'শুরু '+fmtDate(e.date):'তারিখ দেওয়া নেই')+'</span></span></div>'}).join(''):'<div class="empty">এখনো কোনো পরীক্ষা তৈরি হয়নি</div>')+'</div>';
+    '<div class="exfgrid">'+(L.length?L.map(function(e){return '<div class="exfold" data-act="exopen" data-id="'+e.id+'" role="button" tabindex="0"><span class="exft"></span><div class="exfb"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H9l2 2.5h7.5A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" fill="#f2b632" stroke="#b9791a" stroke-width="1"/></svg><span class="stx"><b>'+esc(exTitle(e))+'</b><span>'+(e.date?fmtDate(e.date):'তারিখ নেই')+' · '+bn(Object.keys(e.subs||{}).filter(function(c){return (e.subs[c]||[]).length}).length)+' শ্রেণী সেট</span></span></div></div>'}).join(''):'<div class="empty">এখনো কোনো পরীক্ষা তৈরি হয়নি</div>')+'</div>';
   }
   var tab=ui.exTab||'subs',cls=exCls(),tabs='<div class="seg" id="extabs">'+[['subs','বিষয়'],['marks','নম্বর'],['print','প্রবেশপত্র / ফলাফল']].map(function(x){return '<button data-t="'+x[0]+'" class="'+(tab===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
+  var sl0=exSelList(),all0=exClassList(),cmulti='<div style="min-width:220px;position:relative"><label>শ্রেণী (একাধিক বাছা যাবে)</label><details id="exdd" class="exdd"><summary>'+(sl0.length===all0.length&&all0.length>1?'সব শ্রেণী':sl0.length?esc(sl0.join(', ')):'কোনো শ্রেণী বাছা নেই')+'</summary><div class="exddp"><label class="exdda"><input type="checkbox" id="exall"'+(sl0.length===all0.length?' checked':'')+'> <b>সব শ্রেণী</b></label>'+all0.map(function(c){return '<label><input type="checkbox" class="exck" value="'+esc(c)+'"'+(sl0.indexOf(c)>=0?' checked':'')+'> '+esc(c)+'</label>'}).join('')+'</div></details></div>';
   var csel='<div style="min-width:170px"><label for="excls">শ্রেণী</label><select id="excls">'+exClassList().map(function(c){return '<option'+(c===cls?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select></div>';
-  var head='<div class="bar"><div><a href="#exam" class="backl" data-act="exback" style="display:inline-block;margin:0">← সব পরীক্ষা</a><h1>'+esc(exTitle(ex))+'</h1></div>'+(RO?'':'<button class="btn danger sm" data-act="exdel">মুছুন</button>')+'</div>'+tabs+'<div class="row" style="margin:10px 0;align-items:flex-end">'+csel+'</div>';
+  var head='<div class="bar"><div><a href="#exam" class="backl" data-act="exback" style="display:inline-block;margin:0">← সব পরীক্ষা</a><h1>📁 '+esc(exTitle(ex))+'</h1></div>'+(RO?'':'<button class="btn danger sm" data-act="exdel">মুছুন</button>')+'</div>'+tabs+'<div class="row" style="margin:10px 0;align-items:flex-end">'+((ui.exTab==='print')?cmulti:csel)+'</div>';
   var body='';
   if(tab==='subs'){
     var cur=exSubs(ex,cls).map(function(x){return x.n+','+x.f}).join('\n')||SUBS_DEF;
@@ -1998,7 +2018,7 @@ VIEW.exam=function(){
     '<p style="margin:0 0 8px;font-size:13px;color:var(--muted)">নম্বর লিখলেই নিজে থেকে সংরক্ষণ হবে। ফাঁকা মানে অনুপস্থিত/০।</p><div class="tablewrap dz exwrap"><table class="extb" style="min-width:0"><thead><tr><th>আইডি</th><th>নাম</th>'+C.subs.map(function(x){return '<th class="n">'+esc(x.n)+'<br><small>'+bn(x.f)+'</small></th>'}).join('')+'<th class="n">মোট</th></tr></thead><tbody>'+
     C.rows.map(function(r){return '<tr><td>'+esc(bn(r.s.idNo||''))+'</td><td>'+esc(r.s.name)+'</td>'+C.subs.map(function(x,i){return '<td class="n"><input class="exm" type="number" inputmode="decimal" min="0" step="any" style="width:46px;text-align:center" data-sid="'+r.s.id+'" data-sub="'+esc(x.n)+'" value="'+(r.got[i]===null?'':r.got[i])+'"'+(RO?' disabled':'')+'></td>'}).join('')+'<td class="n"><b id="tot_'+r.s.id+'">'+bn(r.tot)+'</b></td></tr>'}).join('')+'</tbody></table></div>';
   }else{
-    var C2=exCalc(ex,cls),btn=function(w,l,x){return '<div class="dlbox" style="margin-top:10px"><div class="dlh"><b>'+l+'</b><span>'+x+'</span></div><div class="row"><button class="btn" data-act="exp" data-w="'+w+'" data-f="pdf">PDF</button><button class="btn ghost" data-act="exp" data-w="'+w+'" data-f="doc">Word</button></div></div>'};
+    var sl=exSelList(),selbox='<div class="dlbox" style="margin-top:10px"><div class="dlh"><b>যৌথ রেজাল্ট ও খালি নম্বর শিটের জন্য শ্রেণী বাছাই</b><span>এক বা একাধিক শ্রেণী টিক দিন — প্রতিটি শ্রেণী আলাদা পাতায় একই ফাইলে আসবে</span></div><div class="row" id="exsel" style="flex-wrap:wrap;gap:6px 14px">'+exClassList().map(function(c){return '<label style="display:flex;align-items:center;gap:5px;font-size:14px"><input type="checkbox" value="'+esc(c)+'"'+(sl.indexOf(c)>=0?' checked':'')+'> '+esc(c)+'</label>'}).join('')+'</div><div class="row" style="margin-top:8px"><button class="btn ghost" data-act="exselall">সব শ্রেণী</button><button class="btn ghost" data-act="exselnone">সব বাদ</button></div></div>',C2=exCalc(ex,cls),btn=function(w,l,x){return '<div class="dlbox" style="margin-top:10px"><div class="dlh"><b>'+l+'</b><span>'+x+'</span></div><div class="row"><button class="btn" data-act="exp" data-w="'+w+'" data-f="pdf">PDF</button><button class="btn ghost" data-act="exp" data-w="'+w+'" data-f="doc">Word</button></div></div>'};
     body='<p style="margin:0;font-size:13px;color:var(--muted)">'+esc(cls)+' শ্রেণী · ছাত্র '+bn(C2.rows.length)+' জন · '+(C2.subs.length?'বিষয় '+bn(C2.subs.length)+' টি':'বিষয় দেওয়া হয়নি')+'</p>'+btn('admit','প্রবেশপত্র','প্রতি A4 পাতায় ২টি (উপরে একটা, নিচে একটা), পুরো শ্রেণীর')+
     '<div class="dlbox" style="margin-top:10px"><div class="dlh"><b>এককভাবে রেজাল্ট শিট</b><span>একজন ছাত্রের অথবা পুরো শ্রেণীর (প্রতিজনের আলাদা পাতা)</span></div><div class="f"><div class="full"><select id="exstu"><option value="">সব ছাত্র (আলাদা আলাদা পাতা)</option>'+C2.rows.map(function(r){return '<option value="'+r.s.id+'"'+(ui.exStu===r.s.id?' selected':'')+'>'+esc(bn(r.s.idNo||'')+' — '+r.s.name)+'</option>'}).join('')+'</select></div></div><div class="row" style="margin-top:8px"><button class="btn" data-act="exp" data-w="single" data-f="pdf">PDF</button><button class="btn ghost" data-act="exp" data-w="single" data-f="doc">Word</button></div></div>'+
     btn('blank','খালি নম্বর শিট (কলমে লেখার জন্য)','নাম ও আইডি সহ তালিকা, নম্বরের ঘর খালি — প্রিন্ট করে কলমে নম্বর লিখে পরে এখানে এন্ট্রি দিন')+
@@ -2007,7 +2027,8 @@ VIEW.exam=function(){
   return head+body;
 };
 VIEW.exam_after=function(){
-  var e=$('#excls');if(e)e.onchange=function(){ui.exCls=e.value;render()};
+  var e=$('#excls');if(e)e.onchange=function(){ui.exCls=e.value;ui.exSel=[e.value];render()};
+  var ea=$('#exall');if(ea){ea.onchange=function(){document.querySelectorAll('.exck').forEach(function(x){x.checked=ea.checked});exSyncSel()};document.querySelectorAll('.exck').forEach(function(x){x.onchange=exSyncSel})}
   document.querySelectorAll('#extabs button').forEach(function(b){b.onclick=function(){ui.exTab=b.dataset.t;render()}});
   var st=$('#exstu');if(st)st.onchange=function(){ui.exStu=st.value};
   document.querySelectorAll('.exm').forEach(function(i){i.onchange=function(){if(RO)return;var ex=exById(ui.exId);if(!ex)return;ex.marks=ex.marks||{};var m=ex.marks[i.dataset.sid]=ex.marks[i.dataset.sid]||{};if(i.value==='')delete m[i.dataset.sub];else m[i.dataset.sub]=String(num(i.value));save();var t=document.getElementById('tot_'+i.dataset.sid);if(t){var tot=0;document.querySelectorAll('.exm[data-sid="'+i.dataset.sid+'"]').forEach(function(x){tot+=num(x.value)});t.textContent=bn(tot)}}});
@@ -2030,27 +2051,38 @@ function singlePages(ex,cls,sid){
     '<table class="pgtb pgk exs" style="margin-top:16px"><thead><tr><th>বিষয়</th><th class="n">পূর্ণমান</th><th class="n">প্রাপ্ত নম্বর</th><th>গ্রেড</th></tr></thead><tbody>'+sr+'</tbody><tfoot><tr><td>মোট</td><td class="n">'+bn(C.full)+'</td><td class="n">'+bn(r.tot)+'</td><td>'+esc(r.grade)+'</td></tr></tfoot></table>'+
     '<table class="pgtb pgk exi exs" style="margin-top:16px"><tbody><tr><th>শতকরা</th><td>'+pctTxt(r.pct)+'%</td><th>গ্রেড</th><td>'+esc(r.grade)+'</td></tr><tr><th>মোট নম্বর</th><td>'+bn(r.tot)+'</td><th>মেধাস্থান</th><td>'+(r.fail||!r.rank?'—':bn(r.rank)+' ('+bn(C.rows.filter(function(z){return !z.fail}).length)+' জনের মধ্যে)')+'</td></tr></tbody></table>'+
     '<div class="pgsg" style="position:static;margin-top:80px"><span>শ্রেণী শিক্ষক</span><span>পরীক্ষা নিয়ন্ত্রক</span><span>মুহতামিম / অধ্যক্ষ</span></div>'+pgFoot(pi+1,n)+'</div>'})}
-function jointSpec(ex,cls){
-  var C=exCalc(ex,cls),land=C.subs.length>5,tot=land?15704:10772,fixed=400+500+1900+750+550+1350+950+500,sw=Math.max(600,Math.floor((tot-fixed)/Math.max(1,C.subs.length)));
+function jointSpec(ex,cls,fl){
+  var C=exCalc(ex,cls),land=fl||C.subs.length>5,tot=land?15704:10772,fixed=400+500+1900+750+550+1350+950+500,sw=Math.max(600,Math.floor((tot-fixed)/Math.max(1,C.subs.length)));
   var W=[400,500,1900].concat(C.subs.map(function(){return sw}),[750,550,1350,500]),used=W.reduce(function(a,b){return a+b},0);W[2]+=tot-used;
   return {name:'result-'+cls,title:'ফলাফল প্রকাশ — '+cls,sub:exTitle(ex),land:land,per:land?20:30,fs:land?18:19,
     head:['ক্র.','রোল','ছাত্রের নাম'].concat(C.subs.map(function(x){return x.n+'\n('+bn(x.f)+')'}),['মোট\n('+bn(C.full)+')','%','গ্রেড','মেধা']),
     w:W,al:['c','c','l'].concat(C.subs.map(function(){return 'c'}),['c','c','l','c']),
     rows:C.rows.map(function(r,i){return [bn(i+1),bn(r.s.idNo||''),r.s.name].concat(r.got.map(function(g){return g===null?'—':bn(g)}),[bn(r.tot),pctTxt(r.pct),r.grade,(r.fail||!r.rank)?'—':bn(r.rank)])})}}
-function blankSpec(ex,cls){
-  var subs=exSubs(ex,cls),L=S.students.filter(function(s){return !s.left&&s.cls===cls}).sort(byId),land=subs.length>5,tot=land?15704:10772,
+function blankSpec(ex,cls,fl){
+  var subs=exSubs(ex,cls),L=S.students.filter(function(s){return !s.left&&s.cls===cls}).sort(byId),land=fl||subs.length>5,tot=land?15704:10772,
     fixed=400+600+2200+900,sw=Math.max(700,Math.floor((tot-fixed)/Math.max(1,subs.length)));
   var W=[400,600,2200].concat(subs.map(function(){return sw}),[900]);W[2]+=tot-W.reduce(function(a,b){return a+b},0);
   return {name:'marks-blank-'+cls,title:'নম্বর এন্ট্রি শিট — '+cls,sub:exTitle(ex),land:land,per:land?13:21,fs:land?18:19,rh:land?34:36,
     head:['ক্র.','রোল','ছাত্রের নাম'].concat(subs.map(function(x){return x.n+'\n('+bn(x.f)+')'}),['মোট']),
     w:W,al:['c','c','l'].concat(subs.map(function(){return 'c'}),['c']),
     rows:L.map(function(s,i){return [bn(i+1),bn(s.idNo||''),s.name].concat(subs.map(function(){return ''}),[''])})}}
+function exSyncSel(){var v=[].slice.call(document.querySelectorAll('.exck:checked')).map(function(x){return x.value});ui.exSel=v;if(v.length)ui.exCls=v[0];var a=$('#exall');if(a)a.checked=v.length===exClassList().length;var d=document.querySelector('#exdd summary');if(d)d.textContent=(v.length===exClassList().length&&v.length>1)?'সব শ্রেণী':v.length?v.join(', '):'কোনো শ্রেণী বাছা নেই'}
+function exSelList(){var l=exClassList();var sel=(ui.exSel||[]).filter(function(c){return l.indexOf(c)>=0});if(!ui.exSel)sel=[exCls()];return l.filter(function(c){return sel.indexOf(c)>=0})}
+function exportMulti(fn,ex,names,f,base){
+  var ok=names.filter(function(c){return exSubs(ex,c).length&&S.students.some(function(s){return !s.left&&s.cls===c})});
+  if(!ok.length){toast('বাছাই করা শ্রেণীতে বিষয় বা ছাত্র নেই');return}
+  var skip=names.length-ok.length;if(skip)toast(bn(skip)+' টি শ্রেণী বাদ (বিষয় বা ছাত্র নেই)');
+  var FL=ok.some(function(c){return exSubs(ex,c).length>5}),sps=ok.map(function(c){return fn(ex,c,FL)}),nm=base+(ok.length===1?'-'+ok[0]:'-'+bn(ok.length)+'-শ্রেণী');
+  if(f==='pdf')return makePdf([].concat.apply([],sps.map(specPages)),nm+'.pdf',FL);
+  var B=[];sps.forEach(function(sp,i){var h=docHead(sp.title,sp.sub,FL);if(i)h.unshift({k:'sp',n:20,pb:true});B=B.concat(h);B.push({k:'tbl',w:sp.w,al:sp.al,head:sp.head,rows:sp.rows,zebra:'E6EDFA',size:sp.fs||19,rh:sp.rh?Math.round(sp.rh*15):undefined})});
+  return docOut(nm+'.docx',B,FL)}
 function examExport(w,f){
   var ex=exById(ui.exId);if(!ex)return;var cls=exCls();
-  if(w==='joint')return exportSpec(jointSpec(ex,cls),f);
-  if(w==='blank')return exportSpec(blankSpec(ex,cls),f);
-  if(w==='admit'){if(f==='pdf')return makePdf(admitPages(ex,cls),'admit-'+cls+'.pdf');
-    var L=S.students.filter(function(s){return !s.left&&s.cls===cls}).sort(byId);
+  if(w==='joint')return exportMulti(jointSpec,ex,exSelList(),f,'result');
+  if(w==='blank')return exportMulti(blankSpec,ex,exSelList(),f,'marks-blank');
+  var sel=exSelList();if(!sel.length){toast('অন্তত একটি শ্রেণী বাছুন');return}
+  if(w==='admit'){var an=sel.length===1?sel[0]:bn(sel.length)+'-শ্রেণী';if(f==='pdf')return makePdf([].concat.apply([],sel.map(function(c){return admitPages(ex,c)})),'admit-'+an+'.pdf');
+    var L=[].concat.apply([],sel.map(function(c){return S.students.filter(function(s){return !s.left&&s.cls===c}).sort(byId)}));
     var BL='2B3490',B=[],LB='E3ECFA';
     L.forEach(function(s,i){if(i&&i%2===0)B.push({k:'sp',n:20,pb:true});else if(i)B.push({k:'sp',n:240});
       B.push({k:'tbl',w:[10772],bc:BL,size:22,rows:[
@@ -2061,15 +2093,15 @@ function examExport(w,f){
       B.push({k:'tbl',w:[3000,7772],bc:'2B3490',size:24,bold:true,rows:[[{t:'পরীক্ষার্থীর নাম',fill:LB,color:'1A2E7A'},s.name],[{t:'পিতার নাম',fill:LB,color:'0B4A35'},s.father||''],[{t:'শ্রেণী',fill:LB,color:'0B4A35'},s.cls||''],[{t:'রোল / আইডি নং',fill:LB,color:'0B4A35'},bn(s.idNo||'')]]});
       B.push({k:'p',text:'প্রবেশপত্র ছাড়া পরীক্ষার হলে প্রবেশ করা যাবে না।',size:20,bold:true,color:'A85410',al:'center',before:60,after:500});
       B.push({k:'p',text:'পরীক্ষার্থীর স্বাক্ষর ..........      শ্রেণী শিক্ষক ..........      পরীক্ষা নিয়ন্ত্রক ..........',size:22,bold:true,al:'center'})});
-    return docOut('admit-'+cls+'.docx',B,false)}
-  if(w==='single'){if(f==='pdf')return makePdf(singlePages(ex,cls,ui.exStu||''),'marksheet-'+cls+'.pdf');
-    var o=singleCalc(ex,cls,ui.exStu||''),C=o.C,B=[];
-    o.rows.forEach(function(r,idx){var h=docHead('ফলাফল পত্র (মার্কশিট)',exTitle(ex));if(idx)h.unshift({k:'sp',n:20,pb:true});B=B.concat(h);
+    return docOut('admit-'+an+'.docx',B,false)}
+  if(w==='single'){var one=!!ui.exStu,cl=one?[cls]:sel,sn=cl.length===1?cl[0]:bn(cl.length)+'-শ্রেণী';if(f==='pdf')return makePdf([].concat.apply([],cl.map(function(c){return singlePages(ex,c,one?ui.exStu:'')})),'marksheet-'+sn+'.pdf');
+    var B=[],idx=-1;cl.forEach(function(c){var o=singleCalc(ex,c,one?ui.exStu:''),C=o.C;
+    o.rows.forEach(function(r){idx++;var h=docHead('ফলাফল পত্র (মার্কশিট)',exTitle(ex));if(idx)h.unshift({k:'sp',n:20,pb:true});B=B.concat(h);
       B.push({k:'tbl',w:[1700,3686,1800,3586],size:21,rows:[[{t:'নাম',bold:true,fill:'EAF5EE'},r.s.name,{t:'পিতার নাম',bold:true,fill:'EAF5EE'},r.s.father||''],[{t:'শ্রেণী',bold:true,fill:'EAF5EE'},r.s.cls||'',{t:'রোল/আইডি',bold:true,fill:'EAF5EE'},bn(r.s.idNo||'')]]});
       B.push({k:'tbl',w:[4772,2000,2000,2000],al:['l','r','r','l'],size:21,head:['বিষয়','পূর্ণমান','প্রাপ্ত নম্বর','গ্রেড'],zebra:'E6EDFA',rows:C.subs.map(function(x,i){var g=r.got[i],f2=num(x.f);return [x.n,bn(f2),g===null?'—':bn(g),gradeOf(f2?(g||0)/f2*100:0)]}),foot:['মোট',bn(C.full),bn(r.tot),r.grade]});
       B.push({k:'tbl',w:[1700,3686,1800,3586],size:21,rows:[[{t:'শতকরা',bold:true,fill:'EAF5EE'},pctTxt(r.pct)+'%',{t:'গ্রেড',bold:true,fill:'EAF5EE'},r.grade],[{t:'মোট নম্বর',bold:true,fill:'EAF5EE'},bn(r.tot),{t:'মেধাস্থান',bold:true,fill:'EAF5EE'},(r.fail||!r.rank)?'—':bn(r.rank)]]});
       B.push({k:'p',text:'শ্রেণী শিক্ষক ..............        পরীক্ষা নিয়ন্ত্রক ..............        মুহতামিম / অধ্যক্ষ ..............',bold:true,before:600,after:0,al:'center'})});
-    return docOut('marksheet-'+cls+'.docx',B,false)}
+    });return docOut('marksheet-'+sn+'.docx',B,false)}
 }
 
 /* ===== Word (.docx) export — editable tables ===== */
@@ -2372,6 +2404,8 @@ document.addEventListener('click',function(e){
   if(a==='exdel')return confirmBox('এই পরীক্ষা ও এর সব নম্বর মুছবেন?',function(){var id=ui.exId;S.settings.exams=exList().filter(function(x){return x.id!==id});ui.exId=null;save();closeModal();render()});
   if(a==='exsubsave'){var ex=exById(ui.exId);ex.subs=ex.subs||{};ex.subs[exCls()]=parseSubs($('#exsubs').value);save();toast('বিষয় সংরক্ষিত হয়েছে');return render()}
   if(a==='excopy'){var ex2=exById(ui.exId),ls=parseSubs($('#exsubs').value);ex2.subs=ex2.subs||{};exClassList().forEach(function(c){ex2.subs[c]=ls.map(function(x){return {n:x.n,f:x.f}})});save();toast('সব শ্রেণীতে বসানো হয়েছে');return render()}
+  if(a==='exselall'){ui.exSel=exClassList().slice();return render()}
+  if(a==='exselnone'){ui.exSel=[];return render()}
   if(a==='exgrsave'){var gl=String($('#exgr').value||'').split('\n').map(function(l){var m=l.trim().match(/^([\d০-৯.]+)\s+(.+)$/);return m?{min:num(nd(m[1])),g:m[2].trim()}:null}).filter(Boolean);S.settings.grades=gl.length?gl:null;S.settings.passPct=String(num(nd($('#expp').value))||33);save();toast('সংরক্ষিত হয়েছে');return render()}
   if(a==='dlpdf')return makePdf(monthlyPages(ui.monthlyMonth),'monthly-report-'+ui.monthlyMonth+'.pdf');
   if(a==='bkpdf'){var bs=studentById(t.dataset.id);if(bs)return makePdf(bookPages(bs,ui.bookYear||String(new Date().getFullYear())),'salary-book-'+bs.idNo+'.pdf')}
