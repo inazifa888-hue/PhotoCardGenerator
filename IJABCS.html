@@ -543,12 +543,43 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
 .lbox input{width:100%;text-align:center;letter-spacing:.4em;font-size:22px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:48px}
 .lbox .btn{width:100%;margin-top:10px;min-height:42px;font-weight:600}
 #lkMsg{min-height:18px;margin:8px 0 0!important;color:var(--exp)!important;font-size:12.5px}
+
+/* --- v48: প্রোফাইল ছবি, ফুটার, ঘড়ি --- */
+#clk{position:absolute;top:calc(3px + env(safe-area-inset-top,0px));right:calc(6px + env(safe-area-inset-right,0px));z-index:40;font-size:10px;line-height:1;padding:3px 7px;border-radius:9px;background:rgba(15,40,28,.78);color:#fff;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 12px);overflow:hidden;text-overflow:ellipsis}
+.pid{display:flex;align-items:center;gap:10px;min-width:0}.pid .pn{min-width:0}
+.av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-head);font-weight:700;font-size:20px;color:#fff;background:linear-gradient(135deg,#7a3fb0,#b06ad6);box-shadow:0 0 0 2px var(--surface),0 0 0 4px #7a3fb0;overflow:hidden}
+.av.g2{background:linear-gradient(135deg,#b8621b,#e0953f);box-shadow:0 0 0 2px var(--surface),0 0 0 4px #b8621b}
+.av img{width:100%;height:100%;object-fit:cover;display:block}.av.has{cursor:zoom-in}
+.phrow{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.phprev{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-head);font-weight:700;font-size:26px;color:#fff;background:linear-gradient(135deg,#7a3fb0,#b06ad6);overflow:hidden;box-shadow:0 0 0 3px var(--inc-bg)}
+.phprev img{width:100%;height:100%;object-fit:cover;display:block}
+.phb{display:flex;flex-direction:column;gap:5px;font-size:13px}.phb>div{display:flex;gap:6px;flex-wrap:wrap}
+#phBox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.78);display:grid;place-items:center;padding:20px;cursor:zoom-out}
+#phBox img{max-width:min(90vw,420px);max-height:80vh;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5);background:#fff}
+.hfoot{margin-top:18px;border-radius:16px;padding:22px 18px 14px;color:#dbe4f0;position:relative;overflow:hidden;background:linear-gradient(160deg,#17304d,#0d1c30)}
+.hfoot::before,.hfoot::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
+.hfoot::before{width:260px;height:260px;right:-70px;top:-90px}.hfoot::after{width:200px;height:200px;left:-60px;bottom:-110px}
+.hfoot .fcols{position:relative;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:22px 26px}
+.hfoot h3{margin:0 0 10px;font-family:var(--f-head);font-size:18px;color:#fff;font-weight:700}
+.hfoot p{margin:0 0 7px;font-size:14px;line-height:1.45;color:#e7eef8;overflow-wrap:anywhere}.hfoot p b{font-weight:600}.hfoot p.fh{opacity:.7;font-size:13px}
+.hfoot .fcols>div>a{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.22);font-size:14.5px;color:#c9d5e5;text-decoration:none}
+.hfoot .fcols>div>a:last-child{border-bottom:0}.hfoot .fcols>div>a:hover{color:#fff}
+.hfoot svg{width:15px;height:15px;flex:none;fill:none;stroke:#b8c93a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.hfoot .fsoc{display:flex;gap:8px;margin-top:10px}
+.hfoot .fsoc a{width:34px;height:34px;border-radius:50%;border:1.5px solid #fff;display:grid;place-items:center;color:#fff}
+.hfoot .fsoc svg{width:16px;height:16px;fill:#fff;stroke:none}
+.hfoot .fcopy{position:relative;margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.22);text-align:center;font-size:12.5px;color:#9fb0c6}
+@media (max-width:640px){.hfoot .fcols{grid-template-columns:1fr}.hfoot{padding:18px 16px 12px}}
+
+.logoprev.ban{width:128px;font-size:12px;font-weight:600;padding:3px;background:var(--bal-bg)}
+.brandban{display:block;max-width:100%;max-height:46px;object-fit:contain;background:#fff;border-radius:10px;padding:3px 6px;flex:0 1 auto;min-width:0}
+#home .hban{display:block;margin:0 auto 8px;max-width:min(100%,520px);max-height:110px;object-fit:contain;background:#fff;border-radius:14px;padding:6px 12px}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 
 <div class="app">
   <aside class="side">
-    <div class="brand"><div class="logo" id="logo" aria-hidden="true">৳</div><div><b id="brandName">প্রতিষ্ঠানের নাম</b><small id="brandSub" title="সংস্করণ ৩০">অর্থ বিভাগ</small></div></div>
+    <div class="brand"><div class="logo" id="logo" aria-hidden="true">৳</div><img id="brandBan" class="brandban" alt="" hidden><div><b id="brandName">প্রতিষ্ঠানের নাম</b><small id="brandSub" title="সংস্করণ ৩০">অর্থ বিভাগ</small></div></div>
     <nav aria-label="প্রধান মেনু">
       <a href="#home" data-nav="home" class="homelink"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.500"/><rect x="14" y="3" width="7" height="7" rx="1.500"/><rect x="3" y="14" width="7" height="7" rx="1.500"/><rect x="14" y="14" width="7" height="7" rx="1.500"/></svg>হোম মেনু</a>
       <a href="#dashboard" data-nav="dashboard"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>ড্যাশবোর্ড</a>
@@ -567,9 +598,10 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
 
   <main>
     <section id="home" hidden>
-      <div class="hhero"><div class="hlogo" aria-hidden="true">৳</div><small id="hDate"></small><h1 id="hName"></h1><p id="hTag"></p></div>
+      <div class="hhero"><div class="hlogo" aria-hidden="true">৳</div><img class="hban" id="hBan" alt="" hidden><small id="hDate"></small><h1 id="hName"></h1><p id="hTag"></p></div>
       <div class="hchips" id="hChips"></div>
       <div class="hgrid" id="hGrid"></div>
+      <footer class="hfoot" id="hFoot"></footer>
     </section>
     <!-- ড্যাশবোর্ড -->
     <section id="dashboard" hidden>
@@ -659,6 +691,7 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
       <div class="head"><div><h1 id="mTitle">সদস্য ও দাতা</h1><p id="mSub">নাম, পদবী, মোবাইল ও আরও যত তথ্য লাগে এখানে রাখুন</p></div></div>
       <div class="card" style="margin-top:16px">
         <form class="addp2" id="pForm" novalidate>
+          <div class="phrow"><div class="phprev" id="phPrev">?</div><div class="phb"><b>প্রোফাইল ছবি</b><div><label class="btn sm" for="phF">ছবি বাছুন</label><input id="phF" type="file" accept="image/*" hidden><button class="btn sm" type="button" id="phX" hidden>সরান</button></div></div></div>
           <div class="g">
             <div class="field"><label for="pName">নাম</label><input id="pName" type="text" maxlength="80"></div>
             <div class="field"><label for="pDesig">পদবী / দায়িত্ব</label><input id="pDesig" type="text" maxlength="60"></div>
@@ -733,11 +766,21 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
         <form class="entry" id="setForm" novalidate>
           <h2 class="gt">সংগঠনের তথ্য</h2>
           <div class="logoset"><div class="logoprev" id="lgPrev">৳</div><div class="lgb"><b>লোগো (নামের ওপরে বসবে)</b><div><label class="btn sm" for="lgF">লোগো বাছুন</label><input id="lgF" type="file" accept="image/*" hidden> <button class="btn sm" type="button" id="lgX" hidden>মুছুন</button></div><small>হোম পাতা, রশিদ ও ভাউচারে দেখাবে। ছোট করে সংরক্ষিত হয়।</small></div></div>
+          <div class="logoset"><div class="logoprev ban" id="bnPrev">নামের ছবি</div><div class="lgb"><b>নামের ছবি / ব্যানার (লেখার বদলে বসবে)</b><div><label class="btn sm" for="bnF">ছবি বাছুন</label><input id="bnF" type="file" accept="image/*" hidden> <button class="btn sm" type="button" id="bnX" hidden>সরান</button></div><small>নিজে ডিজাইন করা নামসহ ছবি দিলে সাইডবার, ফোনের ওপরের বার ও হোম পেজে নামের লেখার জায়গায় এটি বসবে। নামের ঘর ফাঁকা রাখা যাবে না, ওটা রশিদে লাগে।</small></div></div>
           <div class="field"><label for="sName">প্রতিষ্ঠানের নাম</label><input id="sName" type="text" maxlength="80" placeholder="যেমন: আল-আমানাহ সোসাইটি"></div>
           <div class="two">
             <div class="field"><label for="sTag">ঠিকানা বা পরিচিতি লাইন</label><input id="sTag" type="text" maxlength="120"></div>
             <div class="field"><label for="sPhone">যোগাযোগের মোবাইল</label><input id="sPhone" type="text" maxlength="40"></div>
           </div>
+          <div class="two">
+            <div class="field"><label for="sAddr">ঠিকানা (হোম পেজের ফুটারে)</label><input id="sAddr" type="text" maxlength="160" placeholder="যেমন: ১২/এ, মেইন রোড, কুমিল্লা"></div>
+            <div class="field"><label for="sMail">ইমেইল</label><input id="sMail" type="email" maxlength="80" placeholder="name@gmail.com"></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="sFb">ফেসবুক পেজের লিংক</label><input id="sFb" type="url" maxlength="200" placeholder="https://facebook.com/…"></div>
+            <div class="field"><label for="sYt">ইউটিউব চ্যানেলের লিংক</label><input id="sYt" type="url" maxlength="200" placeholder="https://youtube.com/…"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="sAuto" checked> টাকা আদায়ের রশিদ সংরক্ষণ করলেই রশিদের ছবি ও মেসেজ পাঠানোর পর্দা নিজে খুলুক</label>
           <h2 class="gt n">নম্বর ও দায়িত্বশীল</h2>
           <div class="two">
             <div class="field"><label for="sRP">রশিদ নম্বরের শুরু (ইংরেজি অক্ষর)</label><input id="sRP" type="text" maxlength="8" placeholder="RCT"></div>
@@ -818,6 +861,8 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     <div class="acts2"><button class="btn" type="button" id="cfNo">না, থাক</button><button class="btn danger on" type="button" id="cfYes">হ্যাঁ, মুছুন</button></div>
   </div>
 </div>
+<div id="clk" aria-hidden="true"></div>
+<div id="phBox" hidden><img alt=""></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1104,6 +1149,7 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     $("#brandName").textContent=org.name||"প্রতিষ্ঠানের নাম";$("#brandSub").textContent=org.tagline||"অর্থ বিভাগ";
     var lg=org.logo&&/^data:image\//.test(org.logo)?org.logo:"";
     var lo=$("#logo");lo.classList.toggle("img",!!lg);if(lg){lo.innerHTML="";var im=new Image();im.alt="";im.src=lg;lo.appendChild(im)}else lo.textContent=Array.from((org.name||"৳").trim())[0]||"৳";
+    var bn=org.banner&&/^data:image\//.test(org.banner)?org.banner:"",bb=$("#brandBan");bb.hidden=!bn;if(bn)bb.src=bn;$("#logo").hidden=!!bn;$("#brandName").hidden=!!bn;
     $("#dSub").textContent=(org.name?org.name+" · ":"")+"আয়, ব্যয় ও উদ্বৃত্তের সারসংক্ষেপ";
     $("#rSub").textContent=(org.name?org.name+" · ":"")+"বছরের মাসভিত্তিক হিসাব ও খাতওয়ারি সারসংক্ষেপ";
     var em=$("#store em");if(em)em.textContent=roleText();
@@ -1206,7 +1252,9 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
       var t=tot[p.name.trim().toLowerCase()]||0;
       var sub=[];if(p.desig)sub.push(esc(p.desig));if(p.addr)sub.push(esc(p.addr));
       (org.pFields||[]).forEach(function(f){if(p.extra&&p.extra[f.id])sub.push(esc(f.label)+": "+esc(p.extra[f.id]))});
-      return '<tr><td><span class="sn">'+esc(nf.format(ix+1))+"</span><b>"+esc(p.name)+"</b>"+(sub.length?'<br><span class="note">'+sub.join(" · ")+"</span>":"")+'</td><td><span class="pill '+(pgroup(p)===G1?"i":pgroup(p)===G2?"e":"b")+'">'+esc(p.role||"সদস্য")+'</span></td><td data-l="মোবাইল">'+(p.phone?esc(p.phone):'<span class="note">—</span>')+'</td><td class="amt" data-l="মাসিক এয়ানত">'+(perms.write?'<input class="mi" type="number" min="0" step="any" inputmode="decimal" data-pid="'+esc(p.id)+'" value="'+esc(p.monthly||"")+'" placeholder="০" aria-label="মাসিক এয়ানত">':(p.monthly?esc(money(p.monthly)):"—"))+'</td><td class="amt" data-l="মোট জমা">'+esc(money(t))+'</td><td class="acts">'+
+      var okp=p.photo&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p.photo);
+      var av='<span class="av'+(pgroup(p)===G2?" g2":"")+(okp?" has":"")+'"'+(okp?' data-pid="'+esc(p.id)+'" title="বড় করে দেখুন"':"")+">"+(okp?'<img alt="" src="'+p.photo+'">':esc(Array.from(p.name.trim())[0]||"?"))+"</span>";
+      return '<tr><td><div class="pid">'+av+'<div class="pn"><span class="sn">'+esc(nf.format(ix+1))+"</span><b>"+esc(p.name)+"</b>"+(sub.length?'<br><span class="note">'+sub.join(" · ")+"</span>":"")+'</div></div></td><td><span class="pill '+(pgroup(p)===G1?"i":pgroup(p)===G2?"e":"b")+'">'+esc(p.role||"সদস্য")+'</span></td><td data-l="মোবাইল">'+(p.phone?esc(p.phone):'<span class="note">—</span>')+'</td><td class="amt" data-l="মাসিক এয়ানত">'+(perms.write?'<input class="mi" type="number" min="0" step="any" inputmode="decimal" data-pid="'+esc(p.id)+'" value="'+esc(p.monthly||"")+'" placeholder="০" aria-label="মাসিক এয়ানত">':(p.monthly?esc(money(p.monthly)):"—"))+'</td><td class="amt" data-l="মোট জমা">'+esc(money(t))+'</td><td class="acts">'+
         (perms.write?'<button class="btn sm" onclick="__a(event,this)" data-act="edit-party" data-id="'+esc(p.id)+'">সম্পাদনা</button> <button class="btn sm" onclick="__a(event,this)" data-act="rc-for" data-id="'+esc(p.id)+'">রশিদ দিন</button> ':"")+
         (perms.write?((st.cf&&st.cf.t==="p"&&st.cf.id===p.id)?cfMini("p",p.id):'<button class="btn sm danger" onclick="__a(event,this)" data-act="del-party" data-id="'+esc(p.id)+'">মুছুন</button>'):"")+"</td></tr>";
     }).join(""):'<tr><td colspan="6" class="empty">এখনো কেউ যোগ করা হয়নি।</td></tr>';
@@ -1368,7 +1416,16 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     $("#setForm").querySelectorAll("input").forEach(function(i){i.disabled=!perms.admin});
     $("#setSave").hidden=!perms.admin;$("#setLock").hidden=perms.admin;
   }
-  var logoDraft="";
+  var logoDraft="",bannerDraft="";
+  function bnShow(){var pv=$("#bnPrev");if(bannerDraft&&/^data:image\//.test(bannerDraft)){pv.innerHTML="";var im=new Image();im.alt="";im.src=bannerDraft;pv.appendChild(im)}else pv.textContent="নামের ছবি";$("#bnX").hidden=!bannerDraft}
+  function shrinkBanner(file,cb){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){
+    var mw=900,mh=300,sc=Math.min(1,mw/im.width,mh/im.height),w=Math.max(1,Math.round(im.width*sc)),h=Math.max(1,Math.round(im.height*sc)),u="";
+    for(var k=0;k<4;k++){var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");
+      if(k===0){x.drawImage(im,0,0,w,h);u=c.toDataURL("image/png")}else{x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);u=c.toDataURL("image/jpeg",.85)}
+      if(u.length<=350000)break;w=Math.round(w*.75);h=Math.round(h*.75)}
+    cb(u)};im.onerror=function(){toast("ছবি পড়া যায়নি")};im.src=fr.result};fr.readAsDataURL(file)}
+  $("#bnF").addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";if(!f)return;shrinkBanner(f,function(u){bannerDraft=u;bnShow()})});
+  $("#bnX").addEventListener("click",function(){bannerDraft="";bnShow()});
   function lgShow(){var pv=$("#lgPrev");if(logoDraft&&/^data:image\//.test(logoDraft)){pv.innerHTML="";var im=new Image();im.alt="";im.src=logoDraft;pv.appendChild(im)}else pv.textContent="৳";$("#lgX").hidden=!logoDraft}
   function shrinkLogo(file,cb){
     var fr=new FileReader();
@@ -1412,13 +1469,14 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     $("#bkInfo").innerHTML='<span class="e">এন্ট্রি <b>'+esc(nf.format(entries.length))+'</b></span><span class="m">সদস্য <b>'+esc(nf.format(parties.length))+'</b></span>';
     $("#cR").textContent=nf.format(cats("receipt").length)+"টি";$("#cV").textContent=nf.format(cats("voucher").length)+"টি";$("#cP").textContent=nf.format((org.pFields||[]).length)+"টি";
     var a=document.activeElement;if(a&&a.closest&&a.closest("#setForm"))return;
-    $("#sName").value=org.name||"";$("#sTag").value=org.tagline||"";$("#sPhone").value=org.phone||"";
-    logoDraft=org.logo||"";lgShow();sigDraft.sigTre=org.sigTre||"";sigDraft.sigApp=org.sigApp||"";sigShow();
+    $("#sName").value=org.name||"";$("#sTag").value=org.tagline||"";$("#sPhone").value=org.phone||"";$("#sAddr").value=org.addr||"";$("#sMail").value=org.email||"";$("#sFb").value=org.fb||"";$("#sYt").value=org.yt||"";$("#sAuto").checked=org.autoSend!==false;
+    logoDraft=org.logo||"";lgShow();bannerDraft=org.banner||"";bnShow();sigDraft.sigTre=org.sigTre||"";sigDraft.sigApp=org.sigApp||"";sigShow();
     $("#sRP").value=org.rPrefix||"";$("#sVP").value=org.vPrefix||"";$("#sTre").value=org.treasurer||"";$("#sApp").value=org.approver||"";$("#sFoot").value=org.footer||"";$("#sTRole").value=org.treasurerRole||"";$("#sPay").value=org.payInfo||"";$("#sDF").innerHTML='<option value="">স্বয়ংক্রিয় (প্রথম এন্ট্রির মাস)</option>'+monthOpts(org.duesFrom||"");$("#sDF").value=org.duesFrom||"";
   }
   var TILE={dashboard:["#0f5b3a","আয়-ব্যয়ের সারসংক্ষেপ"],receipt:["#1f9d55","নতুন রশিদ দিন"],voucher:["#c0392b","নতুন ভাউচার লিখুন"],list:["#2f6fb3",""],officers:["#7a3fb0",""],sudhi:["#b8621b",""],monthly:["#0e8a8a","মাসের প্রতিবেদন"],dues:["#c98a0a",""],report:["#4a56a6","বছরের হিসাব"],org:["#4b5563","সেটিংস ও ব্যাকআপ"]};
   function renderHome(){
     var hl=$("#home .hlogo");if(org.logo&&/^data:image\//.test(org.logo)){hl.classList.add("img");hl.innerHTML="";var hi=new Image();hi.alt="";hi.src=org.logo;hl.appendChild(hi)}else{hl.classList.remove("img");hl.textContent=Array.from((org.name||"৳").trim())[0]||"৳"}
+    var hbn=org.banner&&/^data:image\//.test(org.banner)?org.banner:"",hb=$("#hBan");hb.hidden=!hbn;if(hbn)hb.src=hbn;hl.hidden=!!hbn;$("#hName").hidden=!!hbn;
     $("#hDate").textContent=fmtDate(todayStr());$("#hName").textContent=org.name||"আয়-ব্যয় হিসাব";$("#hTag").textContent=org.tagline||"";
     var m=inMonth(thisMonth),i=sum(m,"income"),e=sum(m,"expense");
     $("#hChips").innerHTML='<div class="hc g"><small>এ মাসের আয়</small><b>'+esc(money(i))+'</b></div><div class="hc r"><small>এ মাসের ব্যয়</small><b>'+esc(money(e))+'</b></div><div class="hc a"><small>তহবিল</small><b>'+esc(money(sum(act,"income")-sum(act,"expense")))+"</b></div>";
@@ -1430,7 +1488,32 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
       h+='<a class="ht" href="#'+k+'" style="--tc:'+t[0]+'"><span class="hi">'+a.querySelector("svg").outerHTML+'</span><b>'+esc(a.textContent.trim())+"</b><small>"+esc(sub[k]||t[1])+"</small></a>";
     });
     $("#hGrid").innerHTML=h;
+    drawFoot();
   }
+  function drawFoot(){
+    var ok=function(u){return /^https:\/\//.test(u||"")};
+    var ico={fb:'<svg viewBox="0 0 24 24"><path d="M14 8V6.500c0-.7.3-1 1-1h2V2h-3c-3 0-4.500 1.800-4.500 4.500V8H7v3.500h2.500V22H14V11.500h2.800L17.300 8z"/></svg>',yt:'<svg viewBox="0 0 24 24"><path d="M21.500 7.200a2.500 2.500 0 00-1.800-1.800C18.100 5 12 5 12 5s-6.100 0-7.700.4A2.500 2.500 0 002.500 7.200C2 8.800 2 12 2 12s0 3.200.5 4.800a2.500 2.500 0 001.800 1.800C5.900 19 12 19 12 19s6.100 0 7.700-.4a2.500 2.500 0 001.800-1.800C22 15.200 22 12 22 12s0-3.200-.5-4.800zM10 15V9l5.200 3z"/></svg>',ml:'<svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1zm.8 2L12 13l8.200-6z"/></svg>'};
+    var soc="";
+    if(ok(org.fb))soc+='<a href="'+esc(org.fb)+'" target="_blank" rel="noopener noreferrer" aria-label="ফেসবুক">'+ico.fb+"</a>";
+    if(ok(org.yt))soc+='<a href="'+esc(org.yt)+'" target="_blank" rel="noopener noreferrer" aria-label="ইউটিউব">'+ico.yt+"</a>";
+    if(org.email)soc+='<a href="mailto:'+esc(org.email)+'" aria-label="ইমেইল">'+ico.ml+"</a>";
+    var c="";
+    if(org.addr)c+='<p><b>ঠিকানা :</b> '+esc(org.addr)+"</p>";
+    if(org.phone)c+='<p><b>ফোন :</b> '+esc(org.phone)+"</p>";
+    if(org.email)c+='<p><b>ইমেইল :</b> '+esc(org.email)+"</p>";
+    if(!c)c='<p class="fh">ঠিকানা, ইমেইল ও মোবাইল যোগ করতে অ্যাডমিন প্যানেল → সংগঠন ট্যাবে যান।</p>';
+    var ck='<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+    var L=function(arr){return arr.map(function(a){return '<a href="#'+a[0]+'">'+ck+esc(a[1])+"</a>"}).join("")};
+    var yr=nf.format(new Date().getFullYear()).replace(/,/g,"");
+    $("#hFoot").innerHTML='<div class="fcols"><div><h3>যোগাযোগ</h3>'+c+(soc?'<div class="fsoc">'+soc+"</div>":"")+'</div><div><h3>আমাদেরকে জানতে</h3>'+L([["dashboard","ড্যাশবোর্ড"],["officers","জেলা দায়িত্বশীল"],["sudhi","সুধী সদস্য"],["report","হিসাব ও রিপোর্ট"]])+'</div><div><h3>গুরুত্বপূর্ণ লিংক</h3>'+L([["receipt","আয়ের রশিদ"],["voucher","খরচের ভাউচার"],["dues","মাসিক চাঁদা ও বকেয়া"],["monthly","মাসিক প্রতিবেদন"]])+'</div></div><div class="fcopy">© '+esc(yr)+" "+esc(org.name||"")+" · সর্বস্বত্ব সংরক্ষিত</div>";
+  }
+  /* লাইভ তারিখ ও সময় */
+  (function(){
+    var el=document.getElementById("clk"),fw,ft;
+    try{fw=new Intl.DateTimeFormat("bn-BD",{weekday:"long"});ft=new Intl.DateTimeFormat("bn-BD",{hour:"2-digit",minute:"2-digit",hour12:true})}catch(e){}
+    function tick(){try{el.textContent=(fw?fw.format(new Date()):"")+" · "+fmtDate(todayStr())+" · "+(ft?ft.format(new Date()):"")}catch(e){}}
+    tick();setInterval(tick,15000);
+  })();
   function render(){
     renderBrand();renderHome();renderDash();renderList();renderMembers();renderDues();renderMonthly();renderReport();renderForm();fillSettings();
     if(!$("#rcp").hidden&&rcEntry){var e=entries.filter(function(x){return x.id===rcEntry.id})[0];if(e)drawReceipt(e)}
@@ -1577,7 +1660,7 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
         if(saveParty)store.addParty({name:party,desig:o.desig,phone:o.phone,role:o.kind==="receipt"?"সদস্য":"জেলা দায়িত্বশীল",createdAt:Date.now()}).catch(function(){});
         toast((wasEdit?"পরিবর্তন সংরক্ষিত: ":"সংরক্ষিত: ")+vNo(saved));
         var keepDate=$("#fDate").value;resetForm();$("#fDate").value=keepDate;
-        setTimeout(function(){openReceipt(saved.id,saved)},50);
+        setTimeout(function(){openReceipt(saved.id,saved);if(!wasEdit&&o.kind==="receipt"&&o.phone&&org.autoSend!==false)setTimeout(function(){sendReceiptImg(saved,true)},500)},50);
       }).catch(fail).then(function(){$("#fSave").disabled=false});
     };
     if(!wasEdit&&userCap&&userCap.id){Promise.resolve(userCap.id()).then(function(id){if(id)o.by=id;go()},go)}else go();
@@ -1589,13 +1672,21 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     ev.preventDefault();
     if(!perms.admin||!store)return;
     var cl=function(s){return s.trim().toUpperCase().replace(/[^A-Z0-9]/g,"")};
-    var o={name:$("#sName").value.trim(),tagline:$("#sTag").value.trim(),phone:$("#sPhone").value.trim(),rPrefix:cl($("#sRP").value),vPrefix:cl($("#sVP").value),treasurer:$("#sTre").value.trim(),approver:$("#sApp").value.trim(),footer:$("#sFoot").value.trim(),treasurerRole:$("#sTRole").value.trim(),payInfo:$("#sPay").value.trim(),duesFrom:$("#sDF").value,logo:logoDraft||"",sigTre:sigDraft.sigTre||"",sigApp:sigDraft.sigApp||""};
+    var o={name:$("#sName").value.trim(),tagline:$("#sTag").value.trim(),phone:$("#sPhone").value.trim(),rPrefix:cl($("#sRP").value),vPrefix:cl($("#sVP").value),treasurer:$("#sTre").value.trim(),approver:$("#sApp").value.trim(),footer:$("#sFoot").value.trim(),treasurerRole:$("#sTRole").value.trim(),payInfo:$("#sPay").value.trim(),duesFrom:$("#sDF").value,logo:logoDraft||"",banner:bannerDraft||"",sigTre:sigDraft.sigTre||"",sigApp:sigDraft.sigApp||"",addr:$("#sAddr").value.trim(),email:$("#sMail").value.trim(),fb:$("#sFb").value.trim(),yt:$("#sYt").value.trim(),autoSend:$("#sAuto").checked};
     if(!o.name){$("#setErr").textContent="প্রতিষ্ঠানের নাম লিখুন।";return}
     $("#setErr").textContent="";$("#setSave").disabled=true;
     Promise.resolve(store.saveOrg(o)).then(function(){toast("সেটিংস সংরক্ষিত হয়েছে")}).catch(fail).then(function(){$("#setSave").disabled=false});
   });
-  function resetPForm(){st.pEdit=null;setTimeout(renderMembers,0);["pName","pDesig","pPhone","pAddr","pAmt"].forEach(function(k){$("#"+k).value=""});setRoleOpts();$("#pRole").value=defRole();$("#pGrp").value=st.pGroup||G1;drawPExtra({});$("#pAdd").textContent="যোগ করুন";$("#pCancel").hidden=true;$("#pErr").textContent=""}
+  var phDraft="";
+  function phShow(){var pv=$("#phPrev");if(phDraft&&/^data:image\//.test(phDraft)){pv.innerHTML="";var im=new Image();im.alt="";im.src=phDraft;pv.appendChild(im)}else{pv.textContent=Array.from(($("#pName").value||"?").trim())[0]||"?"}$("#phX").hidden=!phDraft}
+  function shrinkPhoto(file,cb){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var sz=Math.min(im.width,im.height),sx=(im.width-sz)/2,sy=im.height>im.width?(im.height-sz)*0.2:(im.height-sz)/2,z=240,c=document.createElement("canvas");c.width=z;c.height=z;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,z,z);x.drawImage(im,sx,sy,sz,sz,0,0,z,z);cb(c.toDataURL("image/jpeg",.85))};im.onerror=function(){toast("ছবি পড়া যায়নি")};im.src=fr.result};fr.readAsDataURL(file)}
+  $("#phF").addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";if(!f)return;shrinkPhoto(f,function(u){phDraft=u;phShow()})});
+  $("#phX").addEventListener("click",function(){phDraft="";phShow()});
+  $("#pName").addEventListener("input",function(){if(!phDraft)phShow()});
+  function resetPForm(){phDraft="";phShow();st.pEdit=null;setTimeout(renderMembers,0);["pName","pDesig","pPhone","pAddr","pAmt"].forEach(function(k){$("#"+k).value=""});setRoleOpts();$("#pRole").value=defRole();$("#pGrp").value=st.pGroup||G1;drawPExtra({});$("#pAdd").textContent="যোগ করুন";$("#pCancel").hidden=true;$("#pErr").textContent=""}
   $("#pCancel").addEventListener("click",resetPForm);
+  $("#pBody").addEventListener("click",function(ev){var a=ev.target.closest(".av.has");if(!a)return;var p=parties.filter(function(x){return x.id===a.dataset.pid})[0];if(!p||!p.photo)return;var b=$("#phBox");b.querySelector("img").src=p.photo;b.hidden=false});
+  $("#phBox").addEventListener("click",function(){this.hidden=true});
   $("#pTabs").addEventListener("click",function(ev){var b=ev.target.closest("[data-role]");if(!b)return;st.pRole=b.dataset.role;renderMembers()});
   $("#pForm").addEventListener("submit",function(ev){
     ev.preventDefault();
@@ -1603,7 +1694,7 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     if(!n){$("#pErr").textContent="নাম লিখুন।";return}
     var dup=findParty(n);if(dup&&dup.id!==st.pEdit){$("#pErr").textContent="এই নামে আগেই একজন আছেন।";return}
     if(!store)return;
-    var f={name:n,desig:$("#pDesig").value.trim(),phone:$("#pPhone").value.trim(),role:$("#pRole").value||"সদস্য",addr:$("#pAddr").value.trim(),monthly:Math.max(0,parseFloat($("#pAmt").value)||0),extra:readExtra()};f.group=$("#pGrp").value||st.pGroup||G1;
+    var f={name:n,desig:$("#pDesig").value.trim(),phone:$("#pPhone").value.trim(),role:$("#pRole").value||"সদস্য",addr:$("#pAddr").value.trim(),monthly:Math.max(0,parseFloat($("#pAmt").value)||0),extra:readExtra(),photo:phDraft};f.group=$("#pGrp").value||st.pGroup||G1;
     $("#pErr").textContent="";$("#pAdd").disabled=true;
     var old=st.pEdit?parties.filter(function(x){return x.id===st.pEdit})[0]:null;
     Promise.resolve(old?store.updateParty(Object.assign({},old,f)):store.addParty(Object.assign(f,{createdAt:Date.now()}))).then(function(){
@@ -1844,21 +1935,22 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     if(void_){x.save();x.translate(W/2,H*.42);x.rotate(-.31);x.font="700 54px "+F;x.textAlign="center";x.fillStyle="rgba(191,67,43,.4)";x.strokeStyle="rgba(191,67,43,.4)";x.lineWidth=5;var tw=x.measureText("বাতিল").width;x.strokeRect(-tw/2-18,-48,tw+36,70);x.fillText("বাতিল",0,0);x.restore()}
     return await new Promise(function(res){cv.toBlob(res,"image/png")});
   }
-  $("#rcPng").addEventListener("click",async function(){
-    if(!rcEntry)return;var b=this,e=rcEntry,t0=b.textContent;b.disabled=true;
+  async function sendReceiptImg(e,silent,btn){
+    var t0=btn&&btn.textContent;if(btn)btn.disabled=true;
     var msg=shareText(e),fn=vNo(e)+".png";
     try{
-      var blob=await (rcPre||receiptPng(e));if(!blob){toast("ছবি তৈরি করা যায়নি");return}
-      try{var f=new File([blob],fn,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg,title:vNo(e)});return}}catch(er){if(er&&er.name==="AbortError")return}
-      /* শেয়ার চালু নেই: বার্তা কপি + ছবি সংরক্ষণ */
+      var blob=await ((rcEntry&&rcEntry.id===e.id&&rcPre)||receiptPng(e));if(!blob){if(!silent)toast("ছবি তৈরি করা যায়নি");return}
+      try{var f=new File([blob],fn,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg,title:vNo(e)});return}}catch(er){if(silent||(er&&er.name==="AbortError"))return}
+      if(silent)return;
       var copied=false;try{await navigator.clipboard.writeText(msg);copied=true}catch(er){}
       var dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
       if(!dl){toast(copied?"বার্তা কপি হয়েছে। এই ব্রাউজারে ছবি সংরক্ষণ করা যাচ্ছে না":"এখানে ছবি সংরক্ষণ করা যাচ্ছে না");return}
       await dl.save({filename:fn,data:blob});
       toast((copied?"বার্তা কপি ও ছবি সংরক্ষিত — ":"ছবি সংরক্ষিত — ")+"WhatsApp-এ ছবি দিয়ে বার্তাটি পেস্ট করুন");
-    }catch(er){if(!er||er.code!=="declined")toast("ছবি সংরক্ষণ করা যায়নি")}
-    finally{b.disabled=false;b.textContent=t0}
-  });
+    }catch(er){if(!silent&&(!er||er.code!=="declined"))toast("ছবি সংরক্ষণ করা যায়নি")}
+    finally{if(btn){btn.disabled=false;btn.textContent=t0}}
+  }
+  $("#rcPng").addEventListener("click",function(){if(rcEntry)sendReceiptImg(rcEntry,false,this)});
   $("#rcVoid").addEventListener("click",function(){$("#cancelBox").hidden=false;$("#rcActs").hidden=true;$("#cReason").focus()});
   $("#rcDel").addEventListener("click",function(){
     if(!rcEntry||!store)return;
@@ -1899,7 +1991,7 @@ nav a.homelink{background:rgba(255,255,255,.16);color:#fff}nav a.homelink[aria-c
     else if(act_==="edit-party"){
       var pp=parties.filter(function(x){return x.id===id})[0];if(!pp)return;
       st.pEdit=id;$("#pName").value=pp.name;$("#pDesig").value=pp.desig||"";$("#pPhone").value=pp.phone||"";$("#pAddr").value=pp.addr||"";$("#pAmt").value=pp.monthly||"";
-      var rv=pp.role||"সদস্য";if(![].some.call($("#pRole").options,function(o){return o.value===rv})){var op=document.createElement("option");op.textContent=rv;$("#pRole").appendChild(op)}$("#pRole").value=rv;$("#pGrp").value=pgroup(pp);drawPExtra(pp.extra||{});
+      var rv=pp.role||"সদস্য";if(![].some.call($("#pRole").options,function(o){return o.value===rv})){var op=document.createElement("option");op.textContent=rv;$("#pRole").appendChild(op)}$("#pRole").value=rv;$("#pGrp").value=pgroup(pp);drawPExtra(pp.extra||{});phDraft=pp.photo||"";phShow();
       $("#pAdd").textContent="পরিবর্তন সংরক্ষণ";$("#pCancel").hidden=false;$("#pErr").textContent="";
       renderMembers();toEl($("#pForm"));$("#pName").focus();
     }
