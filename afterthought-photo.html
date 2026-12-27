@@ -252,6 +252,15 @@ input[type=range], .chk input { accent-color: var(--gn); }
 .edbox>summary{cursor:pointer;font-weight:600;padding:4px 0;color:inherit}
 .edbox .rowx{margin-top:6px;flex-wrap:wrap}
 .edbox input[type=color]{width:40px;height:34px;padding:2px}
+
+/* all-device polish */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
+img,canvas,video{max-width:100%}
+button,input,select,textarea,label{touch-action:manipulation}
+@media (max-width:900px){input[type="text"],input[type="password"],input[type="search"],select,textarea{font-size:16px}}
+@media (max-width:420px){.panel{padding:14px;gap:16px}}
+@media (min-width:1500px){.wrap{max-width:1280px}}
 </style>
 <style>html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -261,7 +270,6 @@ input[type=range], .chk input { accent-color: var(--gn); }
 <div class="wrap">
   <header>
     <h1>ফটোকার্ড মেকার</h1>
-    <a href="index.html" id="portalLink" style="font-size:12.5px;font-weight:700;color:var(--gn);text-decoration:none">← নিউজ পোর্টাল</a>
     <p>ছবি, শিরোনাম আর সূত্রের নাম দিন। কার্ড সঙ্গে সঙ্গে তৈরি হবে।</p>
   </header>
 
