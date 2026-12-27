@@ -1049,6 +1049,8 @@ h1::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:5px;
 .pg .adb1{justify-content:center!important;gap:26px!important}
 .pg .adb2{margin-top:3px!important}.pg .adb2 span{line-height:1.1!important}
 .pg .adb3{margin-top:0!important}
+
+.atses{display:flex;gap:6px;margin-bottom:6px}.ats{flex:1;min-height:32px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer}.ats.on{background:#0d7a6f;border-color:#0d7a6f;color:#fff}.ats i{font-style:normal;font-size:11px}
 </style>
 
 <header class="top">
@@ -1113,10 +1115,11 @@ var DEF={
 };
 var STUDENT_TYPES=['আবাসিক','অনাবাসিক','ডে-কেয়ার'];
 var S, memOnly=false;
+function normAtt(a){var o={};Object.keys(a||{}).forEach(function(k){var n=/_[0-2]$/.test(k)?k:k+'_0';o[n]=Object.assign(o[n]||{},a[k])});return o}
 function blank(){return {settings:JSON.parse(JSON.stringify(DEF)),students:[],receipts:[],vouchers:[],teachers:[],att:{},lastBook:''}}
 function load(){
   try{var raw=localStorage.getItem(KEY);if(raw){var d=JSON.parse(raw);var b=blank();
-    d.settings=Object.assign(b.settings,d.settings||{});d.settings.signatures=d.settings.signatures||{};d.students=d.students||[];d.receipts=d.receipts||[];d.vouchers=d.vouchers||[];d.teachers=d.teachers||[];d.att=d.att||{};d.lastBook=d.lastBook||'';return d}}catch(e){memOnly=true}
+    d.settings=Object.assign(b.settings,d.settings||{});d.settings.signatures=d.settings.signatures||{};d.students=d.students||[];d.receipts=d.receipts||[];d.vouchers=d.vouchers||[];d.teachers=d.teachers||[];d.att=normAtt(d.att);d.lastBook=d.lastBook||'';return d}}catch(e){memOnly=true}
   return blank();
 }
 function save(){if(RO)return;try{localStorage.setItem(KEY,JSON.stringify(S));memOnly=false}catch(e){memOnly=true;if(!DB)toast('সংরক্ষণ করা যায়নি। ব্রাউজারের স্টোরেজ বন্ধ বা পূর্ণ।')}scheduleFlush()}
@@ -1152,7 +1155,7 @@ async function flush(){
 function applyRemote(){
   if(!REMOTE)return;if(pendingLocal()){needApply=true;return}
   var b=blank(),st=Object.assign(b.settings,REMOTE.main||{});st.signatures=(REMOTE.sigs&&REMOTE.sigs.map)||{};st.logo=(REMOTE.sigs&&REMOTE.sigs.logo)||'';
-  S={settings:st,students:Object.keys(REMOTE.students).map(function(k){return REMOTE.students[k]}),receipts:Object.keys(REMOTE.receipts).map(function(k){return REMOTE.receipts[k]}),vouchers:Object.keys(REMOTE.vouchers).map(function(k){return REMOTE.vouchers[k]}),teachers:Object.keys(REMOTE.teachers||{}).map(function(k){return REMOTE.teachers[k]}),att:(function(){var o={};Object.keys(REMOTE.attendance||{}).forEach(function(k){var x=REMOTE.attendance[k];if(x&&x.m)o[x.date||k]=x.m});return o})(),lastBook:(REMOTE.meta&&REMOTE.meta.lastBook)||''};
+  S={settings:st,students:Object.keys(REMOTE.students).map(function(k){return REMOTE.students[k]}),receipts:Object.keys(REMOTE.receipts).map(function(k){return REMOTE.receipts[k]}),vouchers:Object.keys(REMOTE.vouchers).map(function(k){return REMOTE.vouchers[k]}),teachers:Object.keys(REMOTE.teachers||{}).map(function(k){return REMOTE.teachers[k]}),att:(function(){var o={};Object.keys(REMOTE.attendance||{}).forEach(function(k){var x=REMOTE.attendance[k];if(x&&x.m)o[x.date||k]=x.m});return normAtt(o)})(),lastBook:(REMOTE.meta&&REMOTE.meta.lastBook)||''};
   S=JSON.parse(JSON.stringify(S));
 }
 function renderSoon(){clearTimeout(renderT);renderT=setTimeout(function(){var a=document.activeElement;if($('#modalRoot').firstChild||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.closest('#view')))return;render()},200)}
@@ -1855,11 +1858,14 @@ function sheetModal(){
 
 /* ---------- attendance ---------- */
 ui.atD=todayISO();ui.atC='';ui.atQ='';
+var AT_S=['সকাল','দুপুর','সন্ধ্যা'];ui.atS=(function(){var h=new Date().getHours();return h<11?0:h<16?1:2})();
+function ATK(d,n){return d+'_'+n}
 function attList(date,cls){return S.students.filter(function(s){return !s.left&&(!s.admDate||s.admDate<=date)&&(!cls||s.cls===cls)&&(!ui.atQ||(s.name+' '+(s.idNo||'')).indexOf(ui.atQ)>=0)}).sort(function(a,b){var C=S.settings.classes||[],x=C.indexOf(a.cls),y=C.indexOf(b.cls);x=x<0?999:x;y=y<0?999:y;var N=function(v){return parseInt(String(v==null?'':v).replace(/[০-৯]/g,function(c){return '০১২৩৪৫৬৭৮৯'.indexOf(c)}),10)},p=N(a.idNo),q=N(b.idNo);return x-y||(isNaN(p)?1e9:p)-(isNaN(q)?1e9:q)||a.name.localeCompare(b.name)})}
 VIEW.attendance=function(){
-  var d=ui.atD,day=(S.att||{})[d]||{},L=attList(d,ui.atC),all=attList(d,''),ro=RO;
+  var d=ui.atD,day=(S.att||{})[ATK(d,ui.atS)]||{},L=attList(d,ui.atC),all=attList(d,''),ro=RO;
   var c={p:0,a:0,l:0,n:0};all.forEach(function(s){var v=day[s.id];if(v==='p')c.p++;else if(v==='a')c.a++;else if(v==='l')c.l++;else c.n++});
-  var mk=d.slice(0,7),days=Object.keys(S.att||{}).filter(function(k){return k.indexOf(mk)===0}).sort();
+  var mk=d.slice(0,7),days=Object.keys(S.att||{}).filter(function(k){return k.indexOf(mk)===0&&Object.keys(S.att[k]).length}).sort(),nd2={};days.forEach(function(k){nd2[k.slice(0,10)]=1});
+  var ses=AT_S.map(function(nm,n){var t=Object.keys((S.att||{})[ATK(d,n)]||{}).length;return '<button type="button" class="ats'+(n===ui.atS?' on':'')+'" data-ses="'+n+'">'+nm+(t?' <i>✓</i>':'')+'</button>'}).join('');
   var lastC=null,sn=0;
   var rows=L.map(function(s){var v=day[s.id]||'';sn++;var h='';
     if(!ui.atC&&s.cls!==lastC){lastC=s.cls;sn=1;var cnt=L.filter(function(z){return z.cls===s.cls}).length;h='<div class="atch">'+esc(s.cls||'শ্রেণি নেই')+' <small>('+bn(cnt)+' জন)</small></div>'}
@@ -1870,19 +1876,20 @@ VIEW.attendance=function(){
   var sum=all.map(function(s){var p=0,a=0,l=0;days.forEach(function(k){var v=(S.att[k]||{})[s.id];if(v==='p')p++;else if(v==='a')a++;else if(v==='l')l++});return {s:s,p:p,a:a,l:l}}).filter(function(x){return L.indexOf(x.s)>=0});
   var tb=days.length?'<div class="atm h"><span>নাম</span><i>উ</i><i>অ</i><i>ছু</i></div>'+sum.map(function(x){return '<div class="atm"><span>'+(x.s.idNo?esc(bn(x.s.idNo))+'. ':'')+esc(x.s.name)+' <small>'+esc(x.s.cls||'')+'</small></span><i>'+bn(x.p)+'</i><i class="'+(x.a?'a':'')+'">'+bn(x.a)+'</i><i>'+bn(x.l)+'</i></div>'}).join(''):'<div class="empty">এই মাসে এখনো হাজিরা নেওয়া হয়নি</div>';
   return '<div class="bar"><div><h1>হাজিরা</h1></div><div class="row"><input type="date" id="atd" value="'+esc(d)+'" style="max-width:170px"></div></div>'+
-  '<div class="panel"><div class="atf"><div><label for="atc">শ্রেণি</label><select id="atc"><option value="">সব শ্রেণি</option>'+S.settings.classes.map(function(x){return '<option'+(x===ui.atC?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></div><div><label for="atq">খুঁজুন</label><input id="atq" placeholder="নাম বা আইডি" value="'+esc(ui.atQ)+'"></div>'+(ro?'':'<div class="atall"><button type="button" class="btn" id="atallp">সবাইকে উপস্থিত করুন</button><button type="button" class="btn ghost" id="atclr">মুছুন</button></div>')+'</div>'+
+  '<div class="panel"><div class="atses">'+ses+'</div><div class="atf"><div><label for="atc">শ্রেণি</label><select id="atc"><option value="">সব শ্রেণি</option>'+S.settings.classes.map(function(x){return '<option'+(x===ui.atC?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></div><div><label for="atq">খুঁজুন</label><input id="atq" placeholder="নাম বা আইডি" value="'+esc(ui.atQ)+'"></div>'+(ro?'':'<div class="atall"><button type="button" class="btn" id="atallp">সবাইকে উপস্থিত করুন</button><button type="button" class="btn ghost" id="atclr">মুছুন</button></div>')+'</div>'+
   '<div class="atsum"><span class="s-p">উপস্থিত: '+bn(c.p)+'</span><span class="s-a">অনুপস্থিত: '+bn(c.a)+'</span><span class="s-l">ছুটি: '+bn(c.l)+'</span><span class="s-n">বাকি: '+bn(c.n)+'</span></div>'+rows+'</div>'+
-  '<div class="panel" style="margin-top:14px"><h2>'+mLabel(mk)+' মাসের হাজিরার সারাংশ <small style="font-weight:400;color:var(--muted)">('+bn(days.length)+' দিন নেওয়া হয়েছে)</small></h2><div style="margin:6px 8px">'+tb+'</div></div>';
+  '<div class="panel" style="margin-top:14px"><h2>'+mLabel(mk)+' মাসের হাজিরার সারাংশ <small style="font-weight:400;color:var(--muted)">('+bn(Object.keys(nd2).length)+' দিনে '+bn(days.length)+' বার নেওয়া হয়েছে)</small></h2><div style="margin:6px 8px">'+tb+'</div></div>';
 };
 VIEW.attendance_after=function(){
   var v=$('#view');
   $('#atd').onchange=function(e){if(e.target.value){ui.atD=e.target.value;render()}};
   $('#atc').onchange=function(e){ui.atC=e.target.value;render()};
   $('#atq').oninput=function(e){ui.atQ=e.target.value;clearTimeout(ui.atT);ui.atT=setTimeout(function(){render();var q=$('#atq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},350)};
-  function setDay(m){S.att=S.att||{};if(Object.keys(m).length)S.att[ui.atD]=m;else delete S.att[ui.atD];save();render()}
-  v.querySelectorAll('.atb').forEach(function(b){b.onclick=function(){if(RO)return;var m=Object.assign({},(S.att||{})[ui.atD]||{}),id=b.dataset.sid;if(m[id]===b.dataset.at)delete m[id];else m[id]=b.dataset.at;setDay(m)}});
-  var ap=$('#atallp');if(ap)ap.onclick=function(){var m=Object.assign({},(S.att||{})[ui.atD]||{});attList(ui.atD,ui.atC).forEach(function(s){if(!m[s.id])m[s.id]='p'});setDay(m);toast('বাকি সবাইকে উপস্থিত করা হয়েছে')};
-  var ac=$('#atclr');if(ac)ac.onclick=function(){var m=Object.assign({},(S.att||{})[ui.atD]||{});attList(ui.atD,ui.atC).forEach(function(s){delete m[s.id]});setDay(m)};
+  function setDay(m){S.att=S.att||{};var K=ATK(ui.atD,ui.atS);if(Object.keys(m).length)S.att[K]=m;else delete S.att[K];save();render()}
+  v.querySelectorAll('.ats').forEach(function(b){b.onclick=function(){ui.atS=+b.dataset.ses;render()}});
+  v.querySelectorAll('.atb').forEach(function(b){b.onclick=function(){if(RO)return;var m=Object.assign({},(S.att||{})[ATK(ui.atD,ui.atS)]||{}),id=b.dataset.sid;if(m[id]===b.dataset.at)delete m[id];else m[id]=b.dataset.at;setDay(m)}});
+  var ap=$('#atallp');if(ap)ap.onclick=function(){var m=Object.assign({},(S.att||{})[ATK(ui.atD,ui.atS)]||{});attList(ui.atD,ui.atC).forEach(function(s){if(!m[s.id])m[s.id]='p'});setDay(m);toast('বাকি সবাইকে উপস্থিত করা হয়েছে')};
+  var ac=$('#atclr');if(ac)ac.onclick=function(){var m=Object.assign({},(S.att||{})[ATK(ui.atD,ui.atS)]||{});attList(ui.atD,ui.atC).forEach(function(s){delete m[s.id]});setDay(m)};
 };
 
 /* ---------- teachers ---------- */
