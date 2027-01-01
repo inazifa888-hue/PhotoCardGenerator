@@ -530,7 +530,7 @@ body.pdfbusy .dlt{opacity:.6;pointer-events:none}
 .pg .pgtb .n{text-align:right}
 .pg .pgtb tfoot td{font-weight:700;background:#e2efe7;border-top:2px solid #0f5b3a}
 .pg .pgf{position:absolute;left:40px;right:40px;bottom:22px;display:flex;justify-content:space-between;font-size:11px;color:#51635a;border-top:1px solid #c7d6cc;padding-top:4px}
-.pg .pgsg{position:absolute;left:40px;right:40px;bottom:74px;display:flex;justify-content:space-between;gap:30px;font-size:12px}
+.pg .pgsg{position:absolute;left:40px;right:40px;bottom:54px;display:flex;justify-content:space-between;gap:30px;font-size:12px}
 .pg .pgsg span{flex:1;text-align:center;border-top:1px solid #111;padding-top:3px}
 .pg.bkpg{padding-top:30px}
 .pg.bkpg .bk-fit{width:100%}
@@ -2128,7 +2128,7 @@ function singlePages(ex,cls,sid){
     '<table class="pgtb pgk exi exs"><tbody><tr><th>নাম</th><td>'+esc(r.s.name)+'</td><th>পিতার নাম</th><td>'+esc(r.s.father||'')+'</td></tr><tr><th>শ্রেণী</th><td>'+esc(r.s.cls||'')+'</td><th>রোল/আইডি</th><td>'+esc(bn(r.s.idNo||''))+'</td></tr></tbody></table>'+
     '<table class="pgtb pgk exs" style="margin-top:16px"><thead><tr><th>বিষয়</th><th class="n">পূর্ণমান</th><th class="n">প্রাপ্ত নম্বর</th><th>গ্রেড</th></tr></thead><tbody>'+sr+'</tbody><tfoot><tr><td>মোট</td><td class="n">'+bn(C.full)+'</td><td class="n">'+bn(r.tot)+'</td><td>'+esc(r.grade)+'</td></tr></tfoot></table>'+
     '<table class="pgtb pgk exi exs" style="margin-top:16px"><tbody><tr><th>শতকরা</th><td>'+pctTxt(r.pct)+'%</td><th>গ্রেড</th><td>'+esc(r.grade)+'</td></tr><tr><th>মোট নম্বর</th><td>'+bn(r.tot)+'</td><th>মেধাস্থান</th><td>'+(r.fail||!r.rank?'—':bn(r.rank))+'</td></tr></tbody></table>'+
-    '<div class="pgsg" style="position:static;margin-top:80px"><span>শ্রেণী শিক্ষক</span><span>পরীক্ষা নিয়ন্ত্রক</span><span>মুহতামিম / অধ্যক্ষ</span></div>'+pgFoot(pi+1,n)+'</div>'})}
+    '<div class="pgsg"><span>শ্রেণী শিক্ষক</span><span>পরীক্ষা নিয়ন্ত্রক</span><span>মুহতামিম / অধ্যক্ষ</span></div>'+pgFoot(pi+1,n)+'</div>'})}
 function jointSpec(ex,cls,fl){
   var C=exCalc(ex,cls),land=fl||C.subs.length>5,tot=land?15704:10772,fixed=400+500+1900+750+550+1350+950+500,sw=Math.max(600,Math.floor((tot-fixed)/Math.max(1,C.subs.length)));
   var W=[400,500,1900].concat(C.subs.map(function(){return sw}),[750,550,1350,500]),used=W.reduce(function(a,b){return a+b},0);W[2]+=tot-used;
