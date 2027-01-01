@@ -1,4 +1,5 @@
 <!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html{color-scheme:light}body{margin:0}</style></head><body><title>নূরুল ঈমান আয়-ব্যয় খাতা</title>
+
 <meta name="claude:search" content="মাদ্রাসার হিসাব রাখার বাংলা অ্যাপ। আয়ের রশিদ ও খরচের ভাউচার লেখা, ছাত্র ও শিক্ষকের তালিকা, মাসিক বেতন-বকেয়া, পরীক্ষার ফলাফল, মাসিক প্রতিবেদন এবং PDF ও Word ডাউনলোড করা যায়। সবুজ রঙের হিসাব-খাতা ধরনের পাতা।">
 
 <style>
@@ -2126,7 +2127,7 @@ function singlePages(ex,cls,sid){
     return '<div class="pg">'+pgHead('ফলাফল পত্র (মার্কশিট)',exTitle(ex))+
     '<table class="pgtb pgk exi exs"><tbody><tr><th>নাম</th><td>'+esc(r.s.name)+'</td><th>পিতার নাম</th><td>'+esc(r.s.father||'')+'</td></tr><tr><th>শ্রেণী</th><td>'+esc(r.s.cls||'')+'</td><th>রোল/আইডি</th><td>'+esc(bn(r.s.idNo||''))+'</td></tr></tbody></table>'+
     '<table class="pgtb pgk exs" style="margin-top:16px"><thead><tr><th>বিষয়</th><th class="n">পূর্ণমান</th><th class="n">প্রাপ্ত নম্বর</th><th>গ্রেড</th></tr></thead><tbody>'+sr+'</tbody><tfoot><tr><td>মোট</td><td class="n">'+bn(C.full)+'</td><td class="n">'+bn(r.tot)+'</td><td>'+esc(r.grade)+'</td></tr></tfoot></table>'+
-    '<table class="pgtb pgk exi exs" style="margin-top:16px"><tbody><tr><th>শতকরা</th><td>'+pctTxt(r.pct)+'%</td><th>গ্রেড</th><td>'+esc(r.grade)+'</td></tr><tr><th>মোট নম্বর</th><td>'+bn(r.tot)+'</td><th>মেধাস্থান</th><td>'+(r.fail||!r.rank?'—':bn(r.rank)+' ('+bn(C.rows.filter(function(z){return !z.fail}).length)+' জনের মধ্যে)')+'</td></tr></tbody></table>'+
+    '<table class="pgtb pgk exi exs" style="margin-top:16px"><tbody><tr><th>শতকরা</th><td>'+pctTxt(r.pct)+'%</td><th>গ্রেড</th><td>'+esc(r.grade)+'</td></tr><tr><th>মোট নম্বর</th><td>'+bn(r.tot)+'</td><th>মেধাস্থান</th><td>'+(r.fail||!r.rank?'—':bn(r.rank))+'</td></tr></tbody></table>'+
     '<div class="pgsg" style="position:static;margin-top:80px"><span>শ্রেণী শিক্ষক</span><span>পরীক্ষা নিয়ন্ত্রক</span><span>মুহতামিম / অধ্যক্ষ</span></div>'+pgFoot(pi+1,n)+'</div>'})}
 function jointSpec(ex,cls,fl){
   var C=exCalc(ex,cls),land=fl||C.subs.length>5,tot=land?15704:10772,fixed=400+500+1900+750+550+1350+950+500,sw=Math.max(600,Math.floor((tot-fixed)/Math.max(1,C.subs.length)));
